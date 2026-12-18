@@ -1,34 +1,89 @@
 package com.saraplast.controller.web;
 
-import jakarta.servlet.ServletContext;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @Controller
 public class PageController {
 
-    @GetMapping("/debug-jsp")
-    @ResponseBody
-    public String debugJsp(ServletContext ctx, Environment env) throws Exception {
-        boolean fileExists = ctx.getResource("/WEB-INF/views/login.jsp") != null;
-        boolean jasperLoaded;
-        try {
-            Class.forName("org.apache.jasper.servlet.JspServlet");
-            jasperLoaded = true;
-        } catch (ClassNotFoundException e) {
-            jasperLoaded = false;
-        }
-        return "JSP found = " + fileExists
-             + " | Real path = " + ctx.getRealPath("/WEB-INF/views/login.jsp")
-             + " | Jasper loaded = " + jasperLoaded
-             + " | Prefix = " + env.getProperty("spring.mvc.view.prefix")
-             + " | Suffix = " + env.getProperty("spring.mvc.view.suffix");
-    }
-
-    @GetMapping({"/", "/login"})
+    @GetMapping("/login")
     public String login() {
         return "login";
+    }
+
+    // Step 1: Portal Selection
+    @GetMapping({"/", "/portals"})
+    public String portals() {
+        return "portals";
+    }
+
+    @PostMapping("/portals")
+    public String portalsPost() {
+        return "redirect:/portals";
+    }
+
+    // Step 2: Portal-Specific Login Pages
+    @GetMapping("/superadmin/login")
+    public String superadminLogin(Model model) {
+        model.addAttribute("portalCode", "SUPERADMIN");
+        model.addAttribute("portalName", "Superadmin Portal");
+        model.addAttribute("portalTagline", "System & Role Administration");
+        model.addAttribute("themeClass", "theme-superadmin");
+        model.addAttribute("dashboardUrl", "/superadmin/dashboard");
+        return "portal-login";
+    }
+
+    @GetMapping("/client/login")
+    public String clientLogin(Model model) {
+        model.addAttribute("portalCode", "CLIENT");
+        model.addAttribute("portalName", "Client Portal");
+        model.addAttribute("portalTagline", "Services & Applications");
+        model.addAttribute("themeClass", "theme-client");
+        model.addAttribute("dashboardUrl", "/client/dashboard");
+        return "portal-login";
+    }
+
+    @GetMapping("/zp/login")
+    public String zpLogin(Model model) {
+        model.addAttribute("portalCode", "ZP");
+        model.addAttribute("portalName", "ZP Portal");
+        model.addAttribute("portalTagline", "Departments & Records");
+        model.addAttribute("themeClass", "theme-zp");
+        model.addAttribute("dashboardUrl", "/zp/dashboard");
+        return "portal-login";
+    }
+
+    // Step 3: Handle POST Login Form & Redirect Cleanly (No Password in URL)
+    @PostMapping("/superadmin/dashboard")
+    public String superadminLoginSubmit() {
+        return "redirect:/superadmin/dashboard";
+    }
+
+    @PostMapping("/client/dashboard")
+    public String clientLoginSubmit() {
+        return "redirect:/client/dashboard";
+    }
+
+    @PostMapping("/zp/dashboard")
+    public String zpLoginSubmit() {
+        return "redirect:/zp/dashboard";
+    }
+
+    // Step 4: Render Dashboards via GET
+    @GetMapping("/superadmin/dashboard")
+    public String superadminDashboard() {
+        return "superadmin/dashboard";
+    }
+
+    @GetMapping("/client/dashboard")
+    public String clientDashboard() {
+        return "client/dashboard";
+    }
+
+    @GetMapping("/zp/dashboard")
+    public String zpDashboard() {
+        return "zp/dashboard";
     }
 }
