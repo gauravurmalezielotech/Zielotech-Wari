@@ -285,7 +285,6 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                     <span>All Portals</span>
                 </a>
-                <span class="fw-bold" style="color: var(--accent); font-size: 1.05rem;">EMS</span>
             </div>
 
             <div class="form-container">
@@ -318,33 +317,18 @@
                         </div>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="rememberMe">
-                            <label class="form-check-label small text-muted" for="rememberMe">Remember me</label>
-                        </div>
-                        <a href="javascript:void(0);" class="small fw-semibold text-decoration-none" style="color: var(--accent);">Forgot password?</a>
-                    </div>
+                    
 
                     <button type="submit" class="btn-signin">Sign In to ${portalName}</button>
                 </form>
             </div>
 
-            <div class="pane-footer">&copy; 2026 Enterprise Management System</div>
+            <div class="pane-footer"> &copy; 2026 Zielotech Software Pvt. Ltd.</div>
         </div>
 
         <!-- Right Side: Portal Visual Panel -->
         <div class="visual-pane">
-            <div class="visual-card">
-                <div class="visual-icon-circle">
-                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                        <polyline points="9 12 11 14 15 10"/>
-                    </svg>
-                </div>
-                <h2>${portalName}</h2>
-                <p>${portalTagline}</p>
-            </div>
+            <img src=""/>
         </div>
 
     </div>

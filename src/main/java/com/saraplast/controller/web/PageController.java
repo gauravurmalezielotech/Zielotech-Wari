@@ -86,4 +86,25 @@ public class PageController {
     public String zpDashboard() {
         return "zp/dashboard";
     }
+    
+    //User page mapping 
+    @GetMapping("/superadmin/users")
+    public String superadminUsers() {
+        return "superadmin/users"; // maps to /WEB-INF/views/superadmin/users.jsp
+    }
+    //Vendor page management
+    @GetMapping("/superadmin/vendors")
+    public String superadminVendors() {
+        return "superadmin/vendors"; // maps to /WEB-INF/views/superadmin/vendors.jsp
+    }
+    
+    //Zp page management
+    @GetMapping("/superadmin/zp")
+    public String superadminZp() {
+        return "superadmin/zp"; // maps to /WEB-INF/views/superadmin/Zp.jsp
+    }
+    
+    
+
+
 }

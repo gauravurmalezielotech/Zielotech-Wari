@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Select Your Portal - EMS</title>
+    <title>Select Your Portal - Management</title>
 
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="assets/css/bootstrap.min.css">
@@ -308,20 +308,18 @@
                     </linearGradient>
                 </defs>
             </svg>
-            <span class="ems-brand-name">EMS</span>
+            <span class="ems-brand-name">Welcome to Portal</span>
         </a>
 
         <div class="dropdown">
             <a href="javascript:void(0);" class="user-pill dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                <span class="user-avatar">AU</span>
-                <span class="d-none d-sm-inline">Welcome, User</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              
+                <span class="d-none d-sm-inline">User{name}</span>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
             </a>
             <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 py-2" style="min-width: 180px; border-radius: 12px;">
-                <li><a class="dropdown-item py-2 small" href="/profile">My Profile</a></li>
-                <li><hr class="dropdown-divider my-1"></li>
                 <li><a class="dropdown-item py-2 small text-danger" href="/login">Sign Out</a></li>
             </ul>
         </div>
@@ -422,7 +420,7 @@
 
     <!-- Minimal Footer -->
     <footer class="ems-footer">
-        &copy; 2026 Enterprise Management System
+       &copy; 2026 Zielotech Software Pvt. Ltd.
     </footer>
 
     <!-- Bootstrap Core JS -->
