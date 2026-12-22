@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/js/auth/login.js"></script>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -357,33 +358,34 @@
                 <h1>Welcome Back</h1>
                 <p class="login-subtitle">Sign in to Zielotech Portal Management</p>
 
-                <form action="/portals" method="post">
-                    <div class="mb-3">
-                        <label class="field-label" for="username">Username or Email Address</label>
-                        <div class="input-wrapper">
-                            <i class="ti ti-mail field-icon"></i>
-                            <input type="text" id="username" name="username" placeholder="name@zielotech.com" required>
-                        </div>
-                    </div>
+               <form id="loginForm">
+    <div id="loginError" class="alert alert-danger py-2 px-3 mb-3" style="display: none; font-size: 0.85rem; border-radius: 10px;"></div>
 
-                    <div class="mb-2">
-                        <label class="field-label" for="password">Password</label>
-                        <div class="input-wrapper">
-                            <i class="ti ti-lock field-icon"></i>
-                            <input type="password" id="password" name="password" placeholder="Enter your password" required>
-                            <button type="button" class="toggle-pwd-btn" id="togglePwdBtn" aria-label="Toggle password visibility">
-                                <i class="ti ti-eye-off" id="togglePwdIcon"></i>
-                            </button>
-                        </div>
-                    </div>
-<br>
-                   
-                    <button type="submit" class="btn-signin">
-                        <span>Sign In</span>
-                        <i class="ti ti-arrow-right"></i>
-                    </button>
-                </form>
-            </div>
+    <div class="mb-3">
+        <label class="field-label" for="username">Username or Email Address</label>
+        <div class="input-wrapper">
+            <i class="ti ti-mail field-icon"></i>
+            <input type="text" id="username" name="username" placeholder="name@zielotech.com" required>
+        </div>
+    </div>
+
+    <div class="mb-2">
+        <label class="field-label" for="password">Password</label>
+        <div class="input-wrapper">
+            <i class="ti ti-lock field-icon"></i>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            <button type="button" class="toggle-pwd-btn" id="togglePwdBtn" aria-label="Toggle password visibility">
+                <i class="ti ti-eye-off" id="togglePwdIcon"></i>
+            </button>
+        </div>
+    </div>
+    <br>
+
+    <button type="submit" class="btn-signin" id="signInBtn">
+        <span>Sign In</span>
+        <i class="ti ti-arrow-right"></i>
+    </button>
+</form>            </div>
 
             <div class="login-footer">
                 &copy; 2026 Zielotech Software Pvt. Ltd.
@@ -401,14 +403,6 @@
 
     <!-- Bootstrap JS -->
     <script src="/assets/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.getElementById('togglePwdBtn').addEventListener('click', function () {
-            const pwdInput = document.getElementById('password');
-            const icon = document.getElementById('togglePwdIcon');
-            const isHidden = pwdInput.type === 'password';
-            pwdInput.type = isHidden ? 'text' : 'password';
-            icon.className = isHidden ? 'ti ti-eye' : 'ti ti-eye-off';
-        });
-    </script>
+ 
 </body>
 </html>

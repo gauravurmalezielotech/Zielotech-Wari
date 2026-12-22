@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/js/auth/portal-login.js"></script>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -297,48 +298,45 @@
                 <p class="login-sub">Access the ${portalName}</p>
 
                 <!-- Submits directly to the respective portal dashboard -->
-                <form action="/superadmin/dashboard" method="post">
-                    <div class="mb-3">
-                        <label class="field-label" for="email">Email Address</label>
-                        <div class="input-shell">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                            <input type="email" id="email" name="email" placeholder="name@company.com" required>
-                        </div>
-                    </div>
+<form id="portalLoginForm" data-portal="${portalCode}">
+    <div id="portalLoginError" class="alert alert-danger py-2 px-3 mb-3" style="display: none; font-size: 0.85rem; border-radius: 10px;"></div>
 
-                    <div class="mb-3">
-                        <label class="field-label" for="password">Password</label>
-                        <div class="input-shell">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                            <input type="password" id="password" name="password" placeholder="Enter your password" required>
-                            <button type="button" class="toggle-btn" id="togglePwd" aria-label="Show password">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                            </button>
-                        </div>
-                    </div>
+    <div class="mb-3">
+        <label class="field-label" for="usernameOrEmail">Username or Email Address</label>
+        <div class="input-shell">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <input type="text" id="usernameOrEmail" name="usernameOrEmail" placeholder="Username or name@company.com" required>
+        </div>
+    </div>
 
-                    
+    <div class="mb-3">
+        <label class="field-label" for="password">Password</label>
+        <div class="input-shell">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            <button type="button" class="toggle-btn" id="togglePwd" aria-label="Show password">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+        </div>
+    </div>
 
-                    <button type="submit" class="btn-signin">Sign In to ${portalName}</button>
-                </form>
-            </div>
+    <button type="submit" class="btn-signin" id="portalSignInBtn">Sign In to ${portalName}</button>
+</form>            </div>
 
             <div class="pane-footer"> &copy; 2026 Zielotech Software Pvt. Ltd.</div>
         </div>
 
         <!-- Right Side: Portal Visual Panel -->
-        <div class="visual-pane">
-            <img src=""/>
-        </div>
+       <div class="visual-pane">
+    <div class="visual-card">
+        <h2>${portalName}</h2>
+        <p>${portalTagline}</p>
+    </div>
+</div>
 
     </div>
 
-    <script src="/assets/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.getElementById('togglePwd').addEventListener('click', function () {
-            const pwd = document.getElementById('password');
-            pwd.type = pwd.type === 'password' ? 'text' : 'password';
-        });
-    </script>
+   <script src="/assets/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

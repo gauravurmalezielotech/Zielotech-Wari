@@ -4,19 +4,45 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import com.saraplast.security.JwtAuthenticationFilter;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 
 @Controller
 public class PageController {
 
+	
+	@Value("${app.cookie.secure:false}")
+    private boolean cookieSecure;
+
+    @GetMapping("/")
+    public String root() {
+        return "redirect:/login";
+    }
+
     @GetMapping("/login")
-    public String login() {
+    public String login(HttpServletResponse response) {
+        expireCookie(response, JwtAuthenticationFilter.GATEWAY_COOKIE);
+        expireCookie(response, JwtAuthenticationFilter.ACCESS_COOKIE);
         return "login";
     }
 
-    // Step 1: Portal Selection
-    @GetMapping({"/", "/portals"})
+    @GetMapping("/portals")
     public String portals() {
         return "portals";
+    }
+
+    private void expireCookie(HttpServletResponse response, String name) {
+        ResponseCookie cookie = ResponseCookie.from(name, "")
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .path("/")
+                .sameSite("Lax")
+                .maxAge(0)
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
     @PostMapping("/portals")
