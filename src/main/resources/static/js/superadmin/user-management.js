@@ -4,10 +4,10 @@ var USERNAME_REGEX = /^[a-zA-Z0-9._-]{3,30}$/;
 
 // Mock data for frontend preview (replace with fetch('/api/v1/users') in backend phase)
 var usersList = [
-	{ id: 1, name: 'Rohan Deshmukh', username: 'rohan_admin', phone: '+91 9823456701', role: 'Superadmin', status: 'Active' },
-	{ id: 2, name: 'Sneha Kulkarni', username: 'sneha_mgr', phone: '+91 9823456702', role: 'Manager', status: 'Active' },
-	{ id: 3, name: 'Amit Patil', username: 'amit_emp', phone: '+91 9823456703', role: 'Employee', status: 'Active' },
-	{ id: 4, name: 'Priya Joshi', username: 'priya_mgr', phone: '+91 9823456704', role: 'Manager', status: 'Inactive' }
+	{ id: 1, name: 'Rohan Deshmukh', username: 'rohan_admin', phone: '+91 9823456701', role: 'Superadmin', status: 'Active', password: 'Admin@123', createdAt: '10 Dec 2026, 09:30 AM', updatedAt: '21 Dec 2026, 04:15 PM' },
+	{ id: 2, name: 'Sneha Kulkarni', username: 'sneha_mgr', phone: '+91 9823456702', role: 'Manager', status: 'Active', password: 'Manager@123', createdAt: '12 Dec 2026, 11:20 AM', updatedAt: '19 Dec 2026, 02:45 PM' },
+	{ id: 3, name: 'Amit Patil', username: 'amit_emp', phone: '+91 9823456703', role: 'Employee', status: 'Active', password: 'Emp@123', createdAt: '15 Dec 2026, 03:10 PM', updatedAt: '15 Dec 2026, 03:10 PM' },
+	{ id: 4, name: 'Priya Joshi', username: 'priya_mgr', phone: '+91 9823456704', role: 'Manager', status: 'Inactive', password: 'Priya@123', createdAt: '18 Dec 2026, 10:05 AM', updatedAt: '20 Dec 2026, 06:00 PM' }
 ];
 
 var ROLE_META = {
@@ -18,6 +18,13 @@ var ROLE_META = {
 
 var pendingDeleteId = null;
 var activeDetailUserId = null;
+
+function formatDateTime(date) {
+	var d = date || new Date();
+	var datePart = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+	var timePart = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+	return datePart + ', ' + timePart;
+}
 
 document.addEventListener('DOMContentLoaded', function () {
 	['add-user', 'edit-user', 'view-user', 'delete-modal'].forEach(function (id) {
@@ -66,13 +73,17 @@ document.addEventListener('DOMContentLoaded', function () {
 			return;
 		}
 
+		var nowFormatted = formatDateTime(new Date());
 		var newUser = {
 			id: Date.now(),
 			name: document.getElementById('addName').value.trim(),
 			username: document.getElementById('addUsername').value.trim(),
 			role: document.getElementById('addRole').value,
 			phone: document.getElementById('addPhone').value.trim(),
-			status: document.getElementById('addStatus').value
+			password: document.getElementById('addPassword').value,
+			status: document.getElementById('addStatus').value,
+			createdAt: nowFormatted,
+			updatedAt: nowFormatted
 		};
 
 		usersList.unshift(newUser);
@@ -95,6 +106,12 @@ document.addEventListener('DOMContentLoaded', function () {
 			user.role = document.getElementById('editRole').value;
 			user.phone = document.getElementById('editPhone').value.trim();
 			user.status = document.getElementById('editStatus').value;
+
+			var updatedPassword = document.getElementById('editPassword').value;
+			if (updatedPassword) {
+				user.password = updatedPassword;
+			}
+			user.updatedAt = formatDateTime(new Date());
 		}
 		bootstrap.Modal.getInstance(document.getElementById('edit-user')).hide();
 		renderUsersTable();
@@ -357,11 +374,42 @@ function openViewUser(id) {
 		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-shield-lock"></i></span><div><span class="detail-tile-label">Assigned Role</span><span class="detail-tile-val">' + escapeHtml(u.role) + '</span></div></div></div>'
 		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-phone"></i></span><div><span class="detail-tile-label">Phone No</span><span class="detail-tile-val">' + escapeHtml(u.phone) + '</span></div></div></div>'
 		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-activity"></i></span><div><span class="detail-tile-label">Account Status</span><span class="detail-tile-val">' + escapeHtml(u.status) + '</span></div></div></div>'
-		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-lock"></i></span><div><span class="detail-tile-label">Password</span><span class="detail-tile-val">••••••••</span></div></div></div>'
+		+ '<div class="col-md-6">'
+		+ '<div class="detail-info-tile justify-content-between">'
+		+ '<div class="d-flex align-items-center gap-2 overflow-hidden">'
+		+ '<span class="detail-tile-icon"><i class="ti ti-lock"></i></span>'
+		+ '<div class="overflow-hidden"><span class="detail-tile-label">Password</span><span class="detail-tile-val" id="viewUserPassword" data-visible="false">••••••••</span></div>'
+		+ '</div>'
+		+ '<button type="button" class="btn btn-sm btn-light border px-2 py-1 flex-shrink-0" title="Show / Hide Password" onclick="toggleViewUserPassword(' + u.id + ', this)">'
+		+ '<i class="ti ti-eye-off"></i>'
+		+ '</button>'
+		+ '</div>'
+		+ '</div>'
+		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-calendar-plus"></i></span><div><span class="detail-tile-label">Created At</span><span class="detail-tile-val">' + escapeHtml(u.createdAt || '-') + '</span></div></div></div>'
+		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-clock-edit"></i></span><div><span class="detail-tile-label">Updated At</span><span class="detail-tile-val">' + escapeHtml(u.updatedAt || '-') + '</span></div></div></div>'
 		+ '</div>'
 		+ '</div>';
 
 	new bootstrap.Modal(document.getElementById('view-user')).show();
+}
+
+function toggleViewUserPassword(id, btn) {
+	var u = usersList.find(function (item) { return item.id === id; });
+	if (!u) return;
+
+	var pwdEl = document.getElementById('viewUserPassword');
+	var icon = btn.querySelector('i');
+	var isVisible = pwdEl.getAttribute('data-visible') === 'true';
+
+	if (isVisible) {
+		pwdEl.textContent = '••••••••';
+		pwdEl.setAttribute('data-visible', 'false');
+		icon.className = 'ti ti-eye-off';
+	} else {
+		pwdEl.textContent = u.password || 'Not set';
+		pwdEl.setAttribute('data-visible', 'true');
+		icon.className = 'ti ti-eye';
+	}
 }
 
 function openEditUser(id) {

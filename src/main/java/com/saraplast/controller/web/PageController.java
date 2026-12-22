@@ -1,9 +1,16 @@
 package com.saraplast.controller.web;
 
 import org.springframework.stereotype.Controller;
+
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+
+import java.util.HashMap;
+import java.util.Map;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @Controller
 public class PageController {
@@ -56,8 +63,20 @@ public class PageController {
     }
 
     // Step 3: Handle POST Login Form & Redirect Cleanly (No Password in URL)
+//    @PostMapping("/superadmin/dashboard")
+//    public String superadminLoginSubmit() {
+//        return "redirect:/superadmin/dashboard";
+//    }
+    
+ // Step 3: Store logged-in username in session on login submit
     @PostMapping("/superadmin/dashboard")
-    public String superadminLoginSubmit() {
+    public String superadminLoginSubmit(
+            @RequestParam(value = "username", required = false) String username,
+            HttpSession session) {
+
+        if (username != null && !username.isBlank()) {
+            session.setAttribute("loggedInUsername", username.trim());
+        }
         return "redirect:/superadmin/dashboard";
     }
 
@@ -71,6 +90,26 @@ public class PageController {
         return "redirect:/zp/dashboard";
     }
 
+ // Logged-in User Profile Page
+    @GetMapping("/superadmin/profile")
+    public String superadminProfile(HttpSession session, Model model) {
+        // Replace with DB lookup (e.g., userRepository.findByUsername(...)) in backend phase
+        String sessionUser = (String) session.getAttribute("loggedInUsername");
+
+        Map<String, String> userProfile = new HashMap<>();
+        userProfile.put("firstName", "Rohan");
+        userProfile.put("lastName", "Deshmukh");
+        userProfile.put("email", (sessionUser != null && sessionUser.contains("@")) ? sessionUser : "rohan@zielotech.com");
+        userProfile.put("phone", "+91 9823456701");
+        userProfile.put("username", (sessionUser != null && !sessionUser.isBlank()) ? sessionUser : "rohan_admin");
+        userProfile.put("role", "Superadmin");
+        userProfile.put("portal", "Superadmin Portal");
+        userProfile.put("status", "Active");
+        userProfile.put("avatar", "/assets/img/profiles/avator1.jpg");
+
+        model.addAttribute("userProfile", userProfile);
+        return "superadmin/profile"; // maps to /WEB-INF/views/superadmin/profile.jsp
+    }
     // Step 4: Render Dashboards via GET
     @GetMapping("/superadmin/dashboard")
     public String superadminDashboard() {
@@ -103,7 +142,24 @@ public class PageController {
     public String superadminZp() {
         return "superadmin/zp"; // maps to /WEB-INF/views/superadmin/Zp.jsp
     }
+    // Roles and permission management
+    @GetMapping("/superadmin/roles")
+    public String superadminRoles() {
+        return "superadmin/roles"; // maps to /WEB-INF/views/superadmin/roles.jsp
+    }
     
+ // Delete Account Request Management
+    @GetMapping("/superadmin/delete-account")
+    public String superadminDeleteAccount() {
+        return "superadmin/delete-account"; // maps to /WEB-INF/views/superadmin/delete-account.jsp
+    }
+    
+ // System Settings -> Security Settings
+    @GetMapping({"/superadmin/settings", "/superadmin/settings/security"})
+    public String superadminSecuritySettings() {
+        return "superadmin/security-settings"; // maps to /WEB-INF/views/superadmin/security-settings.jsp
+    }
+   
     
 
 

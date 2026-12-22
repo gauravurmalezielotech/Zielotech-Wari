@@ -21,7 +21,10 @@ var vendorsList = [
 		websiteUrl: 'www.brightwave.in',
 		address: 'Baner Road, Pune, Maharashtra',
 		status: 'Active',
-		photos: ['/assets/img/company/company-01.svg', '/assets/img/company/company-02.svg']
+		photos: ['/assets/img/company/company-01.svg', '/assets/img/company/company-02.svg'],
+		createdAt: '10 Dec 2026, 09:45 AM',
+		updatedAt: '21 Dec 2026, 03:20 PM',
+		lastUpdatedFields: ['Contact No', 'Address']
 	},
 	{
 		id: 2,
@@ -32,7 +35,10 @@ var vendorsList = [
 		websiteUrl: 'www.stellarlogistics.in',
 		address: 'MIDC Chinchwad, Pune',
 		status: 'Active',
-		photos: ['/assets/img/company/company-03.svg']
+		photos: ['/assets/img/company/company-03.svg'],
+		createdAt: '13 Dec 2026, 11:15 AM',
+		updatedAt: '19 Dec 2026, 05:10 PM',
+		lastUpdatedFields: ['Website URL']
 	},
 	{
 		id: 3,
@@ -43,12 +49,31 @@ var vendorsList = [
 		websiteUrl: '',
 		address: '',
 		status: 'Inactive',
-		photos: ['/assets/img/company/company-08.svg']
+		photos: ['/assets/img/company/company-08.svg'],
+		createdAt: '17 Dec 2026, 02:30 PM',
+		updatedAt: '20 Dec 2026, 04:05 PM',
+		lastUpdatedFields: ['Status']
 	}
 ];
 
 var pendingDeleteVendorId = null;
 var activeDetailVendorId = null;
+
+function formatDateTime(date) {
+	var d = date || new Date();
+	var datePart = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+	var timePart = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+	return datePart + ', ' + timePart;
+}
+
+function renderUpdatedFieldBadges(fields) {
+	if (!fields || !fields.length) {
+		return '<span class="text-muted fw-normal">No updates yet</span>';
+	}
+	return fields.map(function (field) {
+		return '<span class="badge bg-primary-transparent text-primary me-1 mb-1">' + escapeHtml(field) + '</span>';
+	}).join('');
+}
 
 document.addEventListener('DOMContentLoaded', function () {
 	['add_vendor', 'edit_vendor', 'vendor_detail', 'delete_modal'].forEach(function (id) {
@@ -99,6 +124,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			return;
 		}
 
+		var nowFormatted = formatDateTime(new Date());
 		var newVendor = {
 			id: Date.now(),
 			companyName: document.getElementById('addCompanyName').value.trim(),
@@ -108,7 +134,10 @@ document.addEventListener('DOMContentLoaded', function () {
 			websiteUrl: document.getElementById('addWebsiteUrl').value.trim(),
 			address: document.getElementById('addAddress').value.trim(),
 			status: document.getElementById('addVendorStatus').value,
-			photos: modalPhotos.add.slice()
+			photos: modalPhotos.add.slice(),
+			createdAt: nowFormatted,
+			updatedAt: nowFormatted,
+			lastUpdatedFields: []
 		};
 
 		vendorsList.unshift(newVendor);
@@ -116,7 +145,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		renderVendorsTable();
 	});
 
-	// Edit Company Submit
+	// Edit Company Submit (tracks exact fields updated)
 	document.getElementById('editVendorForm').addEventListener('submit', function (e) {
 		e.preventDefault();
 		var id = Number(document.getElementById('editVendorId').value);
@@ -126,14 +155,38 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		var vendor = vendorsList.find(function (v) { return v.id === id; });
 		if (vendor) {
-			vendor.companyName = document.getElementById('editCompanyName').value.trim();
-			vendor.clientName = document.getElementById('editClientName').value.trim();
-			vendor.contactNo = document.getElementById('editContactNo').value.trim();
-			vendor.emailId = document.getElementById('editEmailId').value.trim().toLowerCase();
-			vendor.websiteUrl = document.getElementById('editWebsiteUrl').value.trim();
-			vendor.address = document.getElementById('editAddress').value.trim();
-			vendor.status = document.getElementById('editVendorStatus').value;
-			vendor.photos = modalPhotos.edit.slice();
+			var nextCompanyName = document.getElementById('editCompanyName').value.trim();
+			var nextClientName  = document.getElementById('editClientName').value.trim();
+			var nextContactNo   = document.getElementById('editContactNo').value.trim();
+			var nextEmailId     = document.getElementById('editEmailId').value.trim().toLowerCase();
+			var nextWebsiteUrl  = document.getElementById('editWebsiteUrl').value.trim();
+			var nextAddress     = document.getElementById('editAddress').value.trim();
+			var nextStatus      = document.getElementById('editVendorStatus').value;
+			var nextPhotos      = modalPhotos.edit.slice();
+
+			var changedFields = [];
+			if ((vendor.companyName || '') !== nextCompanyName) changedFields.push('Company Name');
+			if ((vendor.clientName || '') !== nextClientName)   changedFields.push('Client Name');
+			if ((vendor.contactNo || '') !== nextContactNo)     changedFields.push('Contact No');
+			if ((vendor.emailId || '') !== nextEmailId)         changedFields.push('Email ID');
+			if ((vendor.websiteUrl || '') !== nextWebsiteUrl)   changedFields.push('Website URL');
+			if ((vendor.address || '') !== nextAddress)         changedFields.push('Address');
+			if ((vendor.status || '') !== nextStatus)           changedFields.push('Status');
+			if (JSON.stringify(vendor.photos || []) !== JSON.stringify(nextPhotos)) changedFields.push('Photos');
+
+			vendor.companyName = nextCompanyName;
+			vendor.clientName  = nextClientName;
+			vendor.contactNo   = nextContactNo;
+			vendor.emailId     = nextEmailId;
+			vendor.websiteUrl  = nextWebsiteUrl;
+			vendor.address     = nextAddress;
+			vendor.status      = nextStatus;
+			vendor.photos      = nextPhotos;
+
+			if (changedFields.length > 0) {
+				vendor.updatedAt = formatDateTime(new Date());
+				vendor.lastUpdatedFields = changedFields;
+			}
 		}
 		bootstrap.Modal.getInstance(document.getElementById('edit_vendor')).hide();
 		renderVendorsTable();
@@ -485,6 +538,9 @@ function openVendorDetail(id) {
 		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-mail"></i></span><div><span class="detail-tile-label">Email ID</span><span class="detail-tile-val">' + escapeHtml(v.emailId) + '</span></div></div></div>'
 		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-world"></i></span><div><span class="detail-tile-label">Website URL</span><span class="detail-tile-val">' + escapeHtml(v.websiteUrl || 'Not provided') + '</span></div></div></div>'
 		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-map-pin"></i></span><div><span class="detail-tile-label">Address</span><span class="detail-tile-val">' + escapeHtml(v.address || 'Not provided') + '</span></div></div></div>'
+		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-calendar-plus"></i></span><div><span class="detail-tile-label">Created At</span><span class="detail-tile-val">' + escapeHtml(v.createdAt || '-') + '</span></div></div></div>'
+		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-clock-edit"></i></span><div><span class="detail-tile-label">Updated At</span><span class="detail-tile-val">' + escapeHtml(v.updatedAt || '-') + '</span></div></div></div>'
+		+ '<div class="col-12"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-history"></i></span><div><span class="detail-tile-label">Last Updated Fields</span><div class="detail-tile-val mt-1">' + renderUpdatedFieldBadges(v.lastUpdatedFields) + '</div></div></div></div>'
 		+ '</div>'
 
 		/* Photos Gallery */

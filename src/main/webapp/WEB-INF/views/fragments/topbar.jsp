@@ -51,8 +51,11 @@
 							</span>
 						</div>
 						<div class="dropdown-menu search-dropdown" aria-labelledby="dropdownMenuClickable">
+						
 							<div class="search-info">
+							<br>
 								<h6><span><i data-feather="search" class="feather-16"></i></span>Quick Links</h6>
+								<br>
 								<ul class="search-tags">
 									<li><a href="/superadmin/users">Users</a></li>
 									<li><a href="/superadmin/clients">Clients</a></li>

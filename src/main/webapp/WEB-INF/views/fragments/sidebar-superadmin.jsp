@@ -63,19 +63,20 @@
 					<ul>
 						<li class="${param.activeMenu == 'roles' ? 'active' : ''}">
 							<a href="/superadmin/roles">
-								<i class="ti ti-shield-lock fs-16 me-2"></i><span>Role Management</span>
+								<i class="ti ti-shield-lock fs-16 me-2"></i><span>Role & Permission <br>Management</span>
 							</a>
 						</li>
-						<li class="${param.activeMenu == 'permissions' ? 'active' : ''}">
-							<a href="/superadmin/permissions">
-								<i class="ti ti-key fs-16 me-2"></i><span>Permission Management</span>
-							</a>
+						<li class="${param.activeMenu == 'delete-account' ? 'active' : ''}">
+						   <a href="/superadmin/delete-account">
+						     <i class="ti ti-trash-x fs-16 me-2"></i><span>Delete Account Requests</span>
+						   </a>
 						</li>
-						<li class="${param.activeMenu == 'portal-access' ? 'active' : ''}">
+
+						<%-- <li class="${param.activeMenu == 'portal-access' ? 'active' : ''}">
 							<a href="/superadmin/portal-access">
 								<i class="ti ti-apps fs-16 me-2"></i><span>Portal Access</span>
 							</a>
-						</li>
+						</li> --%>
 					</ul>
 				</li>
 
@@ -133,7 +134,22 @@
 								<i class="ti ti-logout fs-16 me-2"></i><span>Logout</span>
 							</a>
 						</li>
+						
+						
 					</ul>
+					
+				</li>
+				
+				<li class="submenu-open">
+					<h6 class="submenu-hdr">Help Center</h6>
+					<ul>
+						<li>
+							<a href="/documentation">
+								 <i class="ti ti-book-2 fs-16 me-2"></i></i><span>Documentation</span>
+							</a>
+						</li>
+					</ul>
+					
 				</li>
 			</ul>
 		</div>

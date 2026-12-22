@@ -11,11 +11,14 @@
 	<meta name="robots" content="index, follow">
 	<title>${not empty param.pageTitle ? param.pageTitle : 'SuperAdmin Dashboard'} | Zielotech</title>
 
-	<script src="/assets/js/theme-script.js"></script>
+ 	
+ 	<!-- Theme Customizer & Saved Appearance Loader -->
+    <script src="/js/superadmin/theme-customizer.js"></script>
+ 	
 
 	<!-- Favicon -->
-	<link rel="shortcut icon" type="image/x-icon" href="/assets/img/favicon.png">
-	<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
+	<link rel="shortcut icon" type="image/x-icon" href="/assets/img/favicon-icon.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/favicon-icon.png">
 
 	<!-- Bootstrap CSS -->
 	<link rel="stylesheet" href="/assets/css/bootstrap.min.css">
@@ -35,9 +38,14 @@
 
 	<!-- Flatpickr CSS -->
 	<link rel="stylesheet" href="/assets/plugins/flatpickr/flatpickr.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+	
 
 	<!-- Main CSS -->
 	<link rel="stylesheet" href="/assets/css/style.css">
+	<!-- Global Portal Appearance (Theme & Accent Color) -->
+     <script src="/js/superadmin/portal-appearance.js"></script>
+	
 </head>
 <body>
 	<!-- Main Wrapper (closed in footer.jsp) -->

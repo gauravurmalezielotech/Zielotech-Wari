@@ -57,7 +57,10 @@ var zpList = [
 		assignedPortals: ['ZP', 'CLIENT', 'SUPERADMIN'],
 		contactNo: '+91 9822011223',
 		status: 'Active',
-		photos: ['/assets/img/company/company-01.svg']
+		photos: ['/assets/img/company/company-01.svg'],
+		createdAt: '10 Dec 2026, 09:30 AM',
+		updatedAt: '21 Dec 2026, 02:15 PM',
+		lastUpdatedFields: ['Contact No', 'Role']
 	},
 	{
 		id: 2,
@@ -71,7 +74,10 @@ var zpList = [
 		assignedPortals: ['ZP', 'CLIENT'],
 		contactNo: '9822044556',
 		status: 'Active',
-		photos: ['/assets/img/company/company-03.svg', '/assets/img/company/company-05.svg']
+		photos: ['/assets/img/company/company-03.svg', '/assets/img/company/company-05.svg'],
+		createdAt: '14 Dec 2026, 11:00 AM',
+		updatedAt: '20 Dec 2026, 04:40 PM',
+		lastUpdatedFields: ['Photos']
 	},
 	{
 		id: 3,
@@ -85,12 +91,31 @@ var zpList = [
 		assignedPortals: ['ZP'],
 		contactNo: '',
 		status: 'Inactive',
-		photos: []
+		photos: [],
+		createdAt: '18 Dec 2026, 01:20 PM',
+		updatedAt: '19 Dec 2026, 05:10 PM',
+		lastUpdatedFields: ['Status']
 	}
 ];
 
 var pendingDeleteZpId = null;
 var activeDetailZpId = null;
+
+function formatDateTime(date) {
+	var d = date || new Date();
+	var datePart = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+	var timePart = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+	return datePart + ', ' + timePart;
+}
+
+function renderUpdatedFieldBadges(fields) {
+	if (!fields || !fields.length) {
+		return '<span class="text-muted fw-normal">No updates yet</span>';
+	}
+	return fields.map(function (field) {
+		return '<span class="badge bg-primary-transparent text-primary me-1 mb-1">' + escapeHtml(field) + '</span>';
+	}).join('');
+}
 
 document.addEventListener('DOMContentLoaded', function () {
 	['add_zp', 'edit_zp', 'zp_detail', 'delete_modal'].forEach(function (id) {
@@ -144,6 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		var selectedRole = document.getElementById('addZpRole').value;
 		var roleConfig = ROLE_PORTAL_MAP[selectedRole] || { portals: ['ZP'] };
+		var nowFormatted = formatDateTime(new Date());
 
 		var newZp = {
 			id: Date.now(),
@@ -157,7 +183,10 @@ document.addEventListener('DOMContentLoaded', function () {
 			assignedPortals: roleConfig.portals.slice(),
 			contactNo: document.getElementById('addContactNo').value.trim(),
 			status: document.getElementById('addZpStatus').value,
-			photos: modalPhotos.add.slice()
+			photos: modalPhotos.add.slice(),
+			createdAt: nowFormatted,
+			updatedAt: nowFormatted,
+			lastUpdatedFields: []
 		};
 
 		zpList.unshift(newZp);
@@ -166,7 +195,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		renderZpTable();
 	});
 
-	// Edit ZP Submit
+	// Edit ZP Submit (tracks exact fields updated)
 	document.getElementById('editZpForm').addEventListener('submit', function (e) {
 		e.preventDefault();
 		if (!validateZpForm('edit')) return;
@@ -177,17 +206,44 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		var zp = zpList.find(function (z) { return z.id === id; });
 		if (zp) {
-			zp.zpName = document.getElementById('editZpName').value.trim();
-			zp.pinCode = document.getElementById('editPinCode').value.trim();
-			zp.state = document.getElementById('editState').value.trim();
-			zp.district = document.getElementById('editDistrict').value.trim();
-			zp.taluka = document.getElementById('editTaluka').value.trim();
-			zp.city = document.getElementById('editCity').value.trim();
-			zp.role = selectedRole;
+			var nextZpName    = document.getElementById('editZpName').value.trim();
+			var nextPinCode   = document.getElementById('editPinCode').value.trim();
+			var nextState     = document.getElementById('editState').value.trim();
+			var nextDistrict  = document.getElementById('editDistrict').value.trim();
+			var nextTaluka    = document.getElementById('editTaluka').value.trim();
+			var nextCity      = document.getElementById('editCity').value.trim();
+			var nextContactNo = document.getElementById('editContactNo').value.trim();
+			var nextStatus    = document.getElementById('editZpStatus').value;
+			var nextPhotos    = modalPhotos.edit.slice();
+
+			var changedFields = [];
+			if ((zp.zpName || '') !== nextZpName)       changedFields.push('ZP Name');
+			if ((zp.pinCode || '') !== nextPinCode)     changedFields.push('Pin Code');
+			if ((zp.state || '') !== nextState)         changedFields.push('State');
+			if ((zp.district || '') !== nextDistrict)   changedFields.push('District');
+			if ((zp.taluka || '') !== nextTaluka)       changedFields.push('Taluka');
+			if ((zp.city || '') !== nextCity)           changedFields.push('City');
+			if ((zp.role || '') !== selectedRole)       changedFields.push('Role');
+			if ((zp.contactNo || '') !== nextContactNo) changedFields.push('Contact No');
+			if ((zp.status || '') !== nextStatus)       changedFields.push('Status');
+			if (JSON.stringify(zp.photos || []) !== JSON.stringify(nextPhotos)) changedFields.push('Photos');
+
+			zp.zpName          = nextZpName;
+			zp.pinCode         = nextPinCode;
+			zp.state           = nextState;
+			zp.district        = nextDistrict;
+			zp.taluka          = nextTaluka;
+			zp.city            = nextCity;
+			zp.role            = selectedRole;
 			zp.assignedPortals = roleConfig.portals.slice();
-			zp.contactNo = document.getElementById('editContactNo').value.trim();
-			zp.status = document.getElementById('editZpStatus').value;
-			zp.photos = modalPhotos.edit.slice();
+			zp.contactNo       = nextContactNo;
+			zp.status          = nextStatus;
+			zp.photos          = nextPhotos;
+
+			if (changedFields.length > 0) {
+				zp.updatedAt = formatDateTime(new Date());
+				zp.lastUpdatedFields = changedFields;
+			}
 		}
 		bootstrap.Modal.getInstance(document.getElementById('edit_zp')).hide();
 		populateDistrictFilter();
@@ -592,7 +648,7 @@ function openZpDetail(id) {
 
 		/* Body Content */
 		+ '<div class="p-3 px-4">'
-		/* 6-Tile Structured Info Grid */
+		/* Structured Info Grid + Audit Timestamps */
 		+ '<div class="row g-2 mb-3">'
 		+ '<div class="col-md-4"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-pin"></i></span><div><span class="detail-tile-label">ZP Pin Code</span><span class="detail-tile-val">' + escapeHtml(z.pinCode) + '</span></div></div></div>'
 		+ '<div class="col-md-4"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-flag"></i></span><div><span class="detail-tile-label">State</span><span class="detail-tile-val">' + escapeHtml(z.state) + '</span></div></div></div>'
@@ -600,6 +656,9 @@ function openZpDetail(id) {
 		+ '<div class="col-md-4"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-compass"></i></span><div><span class="detail-tile-label">Taluka</span><span class="detail-tile-val">' + escapeHtml(z.taluka) + '</span></div></div></div>'
 		+ '<div class="col-md-4"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-building-community"></i></span><div><span class="detail-tile-label">City</span><span class="detail-tile-val">' + escapeHtml(z.city) + '</span></div></div></div>'
 		+ '<div class="col-md-4"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-phone"></i></span><div><span class="detail-tile-label">Contact No</span><span class="detail-tile-val">' + escapeHtml(z.contactNo || 'Not provided') + '</span></div></div></div>'
+		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-calendar-plus"></i></span><div><span class="detail-tile-label">Created At</span><span class="detail-tile-val">' + escapeHtml(z.createdAt || '-') + '</span></div></div></div>'
+		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-clock-edit"></i></span><div><span class="detail-tile-label">Updated At</span><span class="detail-tile-val">' + escapeHtml(z.updatedAt || '-') + '</span></div></div></div>'
+		+ '<div class="col-12"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-history"></i></span><div><span class="detail-tile-label">Last Updated Fields</span><div class="detail-tile-val mt-1">' + renderUpdatedFieldBadges(z.lastUpdatedFields) + '</div></div></div></div>'
 		+ '</div>'
 
 		/* Role & Portal Access Card */
