@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/js/auth/portals.js"></script>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -314,14 +315,13 @@
         <div class="dropdown">
             <a href="javascript:void(0);" class="user-pill dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
               
-                <span class="d-none d-sm-inline">User{name}</span>
+                <span class="d-none d-sm-inline" id="gatewayUserName">Master Admin</span>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
             </a>
             <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 py-2" style="min-width: 180px; border-radius: 12px;">
-                <li><a class="dropdown-item py-2 small text-danger" href="/login">Sign Out</a></li>
-            </ul>
+<li><a class="dropdown-item py-2 small text-danger" href="/login" id="portalLogoutBtn">Sign Out</a></li>            </ul>
         </div>
     </header>
 

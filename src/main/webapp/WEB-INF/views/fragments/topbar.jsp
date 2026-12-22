@@ -1,5 +1,9 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-
+<script>
+    if (!sessionStorage.getItem('accessToken')) {
+        window.location.replace('/login');
+    }
+</script>
 <!-- Header / Top Bar -->
 <div class="header">
 	<div class="main-header">
@@ -84,6 +88,7 @@
 			</li>
 
 			<!-- Profile Dropdown -->
+			<!-- Profile Dropdown -->
 			<li class="nav-item dropdown has-arrow main-drop profile-nav">
 				<a href="javascript:void(0);" class="nav-link userset" data-bs-toggle="dropdown">
 					<span class="user-info p-0">
@@ -98,15 +103,15 @@
 							<img src="/assets/img/profiles/avator1.jpg" alt="Profile">
 						</span>
 						<div>
-							<h6 class="fw-medium">Super Admin</h6>
-							<p>System Administrator</p>
+							<h6 class="fw-medium" id="headerUserName">Super Admin</h6>
+							<p id="headerUserPortal">System Administrator</p>
 						</div>
 					</div>
 					<a class="dropdown-item" href="/superadmin/profile"><i class="ti ti-user-circle me-2"></i>My Profile</a>
 					<a class="dropdown-item" href="/portals"><i class="ti ti-layout-grid me-2"></i>Switch Portal</a>
 					<a class="dropdown-item" href="/superadmin/settings"><i class="ti ti-settings-2 me-2"></i>Settings</a>
 					<hr class="my-2">
-					<a class="dropdown-item logout" href="/login"><i class="ti ti-logout me-2"></i>Logout</a>
+					<a class="dropdown-item logout js-logout-btn" href="javascript:void(0);"><i class="ti ti-logout me-2"></i>Logout</a>
 				</div>
 			</li>
 		</ul>
@@ -121,10 +126,58 @@
 				<a class="dropdown-item" href="/superadmin/profile">My Profile</a>
 				<a class="dropdown-item" href="/portals">Switch Portal</a>
 				<a class="dropdown-item" href="/superadmin/settings">Settings</a>
-				<a class="dropdown-item" href="/login">Logout</a>
+				<a class="dropdown-item js-logout-btn" href="javascript:void(0);">Logout</a>
 			</div>
 		</div>
 		<!-- /Mobile Menu -->
 	</div>
 </div>
 <!-- /Header / Top Bar -->
+
+<script>
+document.addEventListener('DOMContentLoaded', async function () {
+	// 1. Load logged-in user details from /api/auth/me
+	const accessToken = sessionStorage.getItem('accessToken');
+	try {
+		const res = await fetch('/api/auth/me', {
+			method: 'GET',
+			headers: accessToken ? { 'Authorization': 'Bearer ' + accessToken } : {},
+			credentials: 'same-origin'
+		});
+
+		if (res.ok) {
+			const result = await res.json();
+			const fullName = result?.data?.user?.fullName;
+			const activePortal = result?.data?.activePortal;
+
+			const nameEl = document.getElementById('headerUserName');
+			if (fullName && nameEl) {
+				nameEl.textContent = fullName;
+			}
+
+			const portalEl = document.getElementById('headerUserPortal');
+			if (activePortal && portalEl) {
+				portalEl.textContent = activePortal + ' Portal';
+			}
+		}
+	} catch (err) {
+		console.error('Failed to fetch user profile:', err);
+	}
+
+	// 2. Wire both Desktop and Mobile Logout links to POST /api/auth/logout
+	document.querySelectorAll('.js-logout-btn').forEach(function (btn) {
+		btn.addEventListener('click', async function (e) {
+			e.preventDefault();
+			try {
+				await fetch('/api/auth/logout', {
+					method: 'POST',
+					credentials: 'same-origin'
+				});
+			} finally {
+				sessionStorage.clear();
+				window.location.href = '/login';
+			}
+		});
+	});
+});
+</script>
