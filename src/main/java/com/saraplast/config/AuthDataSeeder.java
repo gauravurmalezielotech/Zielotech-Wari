@@ -29,16 +29,13 @@ public class AuthDataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        ensureRoleExists("ROLE_MASTER_ADMIN");
+        ensureRoleExists("ROLE_SUPERADMIN");
+        ensureRoleExists("ROLE_CLIENT");
+        ensureRoleExists("ROLE_ZP");
 
         seedUser("Super Admin", "superadmin", "superadmin@ems.com", "Admin@123", Set.of("ROLE_SUPERADMIN"));
         seedUser("Demo Client", "clientuser", "client@ems.com", "Client@123", Set.of("ROLE_CLIENT"));
         seedUser("Demo ZP Officer", "zpuser", "zp@ems.com", "Zp@123", Set.of("ROLE_ZP"));
-        seedUser("Master Gateway User", "masteradmin", "master@ems.com", "Master@123",
-                Set.of("ROLE_MASTER_ADMIN", "ROLE_SUPERADMIN", "ROLE_CLIENT", "ROLE_ZP"));
-
-        // Backfill ROLE_MASTER_ADMIN onto existing masteradmin record in DB
-        ensureUserHasRole("masteradmin", "ROLE_MASTER_ADMIN");
     }
 
     private Role ensureRoleExists(String roleName) {
@@ -46,18 +43,6 @@ public class AuthDataSeeder implements CommandLineRunner {
             Role role = new Role();
             role.setName(roleName);
             return roleRepository.save(role);
-        });
-    }
-
-    private void ensureUserHasRole(String username, String roleName) {
-        userRepository.findByUsername(username).ifPresent(user -> {
-            boolean hasRole = user.getRoles().stream()
-                    .anyMatch(r -> roleName.equals(r.getName()));
-            if (!hasRole) {
-                Role role = roleRepository.findByName(roleName).orElseThrow();
-                user.getRoles().add(role);
-                userRepository.save(user);
-            }
         });
     }
 
@@ -71,7 +56,7 @@ public class AuthDataSeeder implements CommandLineRunner {
         u.setPasswordHash(passwordEncoder.encode(rawPass));
         u.setActive(true);
         for (String rName : roleNames) {
-            Role role = roleRepository.findByName(rName).orElseThrow();
+            Role role = ensureRoleExists(rName);
             u.getRoles().add(role);
         }
         userRepository.save(u);

@@ -4,14 +4,15 @@ import com.saraplast.dto.auth.AuthDtos.*;
 import com.saraplast.entity.PortalType;
 import com.saraplast.entity.Role;
 import com.saraplast.entity.User;
+import com.saraplast.entity.UserLoginLog;
+import com.saraplast.repository.UserLoginLogRepository;
 import com.saraplast.repository.UserRepository;
 import com.saraplast.security.JwtService;
+import io.jsonwebtoken.Claims;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import com.saraplast.entity.UserLoginLog;
-import com.saraplast.repository.UserLoginLogRepository;
-import io.jsonwebtoken.Claims;
+
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,7 +20,7 @@ import java.util.List;
 @Service
 public class AuthService {
 
-	private final UserRepository userRepository;
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final UserLoginLogRepository loginLogRepository;
@@ -34,36 +35,31 @@ public class AuthService {
         this.loginLogRepository = loginLogRepository;
     }
 
-    // Stage 1: Initial Gateway Login (Master Admin Only)
-    public GatewayAuthResponse initialLogin(LoginRequest req, String ipAddress, String userAgent) {
+    // Direct Superadmin Login (replaces Master Admin gateway login)
+    public PortalAuthResponse initialLogin(LoginRequest req, String ipAddress, String userAgent) {
         User user = authenticateCredentials(req.usernameOrEmail(), req.password());
 
-        boolean isMasterAdmin = user.getRoles().stream()
-                .anyMatch(r -> "ROLE_MASTER_ADMIN".equals(r.getName()));
+        boolean isSuperadmin = user.getRoles().stream()
+                .anyMatch(r -> PortalType.SUPERADMIN.getRequiredRole().equals(r.getName()));
 
-        if (!isMasterAdmin) {
-            throw new SecurityException("Only Master Admin is allowed to sign in on the initial login page.");
+        if (!isSuperadmin) {
+            throw new SecurityException("Only Superadmin is allowed to sign in here.");
         }
 
-        String gatewayToken = jwtService.generateGatewayToken(user);
-        recordLogin(user, "GATEWAY", ipAddress, userAgent);
+        String accessToken = jwtService.generatePortalAccessToken(user, PortalType.SUPERADMIN);
+        recordLogin(user, PortalType.SUPERADMIN.name(), ipAddress, userAgent);
 
-        List<String> portals = List.of(
-                PortalType.SUPERADMIN.name(),
-                PortalType.CLIENT.name(),
-                PortalType.ZP.name()
-        );
-
-        return new GatewayAuthResponse(
-                gatewayToken,
+        return new PortalAuthResponse(
+                accessToken,
                 "Bearer",
-                "/portals",
-                portals,
+                jwtService.getAccessExpirationSeconds(),
+                PortalType.SUPERADMIN.name(),
+                PortalType.SUPERADMIN.getDashboardUrl(),
                 toSummary(user)
         );
     }
 
-    // Stage 2: Portal-Specific Login
+    // Portal-Specific Login (for switching to Client / ZP portals or mobile portal login)
     public PortalAuthResponse portalLogin(PortalLoginRequest req, String ipAddress, String userAgent) {
         PortalType portal = PortalType.fromString(req.portal());
         User user = authenticateCredentials(req.usernameOrEmail(), req.password());
@@ -127,6 +123,7 @@ public class AuthService {
         log.setStatus("ACTIVE");
         loginLogRepository.save(log);
     }
+
     public UserSummaryDto getUserSummaryByUsername(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new BadCredentialsException("User not found"));

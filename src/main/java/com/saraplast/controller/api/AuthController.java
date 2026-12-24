@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
-@Tag(name = "Authentication", description = "Two-stage JWT authentication APIs for Web (JSP) and Mobile (Flutter)")
+@Tag(name = "Authentication", description = "JWT authentication APIs for Web (JSP) and Mobile (Flutter)")
 public class AuthController {
 
     private final AuthService authService;
@@ -35,30 +35,31 @@ public class AuthController {
     }
 
     @Operation(
-            summary = "Stage 1: Initial Gateway Login (Master Admin Only)",
-            description = "Authenticates a Master Admin user (ROLE_MASTER_ADMIN) and issues a short-lived gateway JWT token plus HttpOnly session cookie (EMS_GATEWAY_TOKEN)."
+            summary = "Superadmin Login",
+            description = "Authenticates a Superadmin user (ROLE_SUPERADMIN), sets the HttpOnly session cookie (EMS_ACCESS_TOKEN), and returns accessToken with dashboardUrl (/superadmin/dashboard)."
     )
     @SecurityRequirements()
     @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Initial login successful; returns gatewayToken and available portals"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Superadmin login successful; returns accessToken and dashboardUrl"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Invalid username/email or password, or account disabled"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Account does not have ROLE_MASTER_ADMIN for initial login")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Account does not have ROLE_SUPERADMIN")
     })
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<GatewayAuthResponse>> initialLogin(
+    public ResponseEntity<ApiResponse<PortalAuthResponse>> initialLogin(
             @RequestBody LoginRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse response) {
         try {
-            GatewayAuthResponse data = authService.initialLogin(
+            PortalAuthResponse data = authService.initialLogin(
                     request,
                     extractClientIp(httpRequest),
                     httpRequest.getHeader("User-Agent")
             );
 
-            addCookie(response, JwtAuthenticationFilter.GATEWAY_COOKIE, data.gatewayToken());
+            clearCookie(response, JwtAuthenticationFilter.GATEWAY_COOKIE);
+            addCookie(response, JwtAuthenticationFilter.ACCESS_COOKIE, data.accessToken());
 
-            return ResponseEntity.ok(ApiResponse.ok("Initial login successful. Please select a portal.", data));
+            return ResponseEntity.ok(ApiResponse.ok("Login successful.", data));
         } catch (BadCredentialsException ex) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.fail(ex.getMessage()));
         } catch (SecurityException ex) {
@@ -67,14 +68,14 @@ public class AuthController {
     }
 
     @Operation(
-            summary = "Stage 2: Portal-Specific Login",
-            description = "Validates portal credentials and role ownership (SUPERADMIN, CLIENT, or ZP). Requires a valid Stage 1 gatewayToken or an active Stage 2 accessToken (for Switch Portal)."
+            summary = "Portal-Specific Login (Switch Portal)",
+            description = "Validates portal credentials and role ownership (SUPERADMIN, CLIENT, or ZP). Requires an active accessToken (for Switch Portal)."
     )
     @SecurityRequirement(name = "bearerAuth")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Portal login successful; returns accessToken and dashboardUrl"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid or unsupported portal value"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Missing/expired gateway token or invalid portal credentials"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Missing/expired token or invalid portal credentials"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "User does not have the required role for the requested portal")
     })
     @PostMapping("/portal-login")
@@ -103,13 +104,13 @@ public class AuthController {
 
     @Operation(
             summary = "Get Current Authenticated User",
-            description = "Returns the logged-in portal user's profile and activePortal. Requires a Stage 2 accessToken (Stage 1 gatewayToken is rejected with 403)."
+            description = "Returns the logged-in portal user's profile and activePortal. Requires a valid accessToken."
     )
     @SecurityRequirement(name = "bearerAuth")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Authenticated user details returned"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Missing or expired JWT token"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Called with a Stage 1 gateway token instead of a Stage 2 access token")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Token does not have portal authentication")
     })
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<MeResponse>> me(

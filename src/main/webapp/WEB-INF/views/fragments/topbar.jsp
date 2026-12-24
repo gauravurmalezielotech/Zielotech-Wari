@@ -73,9 +73,9 @@
 			<!-- /Search -->
 
 			<!-- Switch Portal -->
-			<li class="nav-item nav-item-box">
+			<!-- <li class="nav-item nav-item-box">
 				<a href="/portals" title="Switch Portal"><i class="ti ti-layout-grid"></i></a>
-			</li>
+			</li> -->
 
 			<!-- Notifications -->
 			<li class="nav-item nav-item-box">
@@ -108,7 +108,7 @@
 						</div>
 					</div>
 					<a class="dropdown-item" href="/superadmin/profile"><i class="ti ti-user-circle me-2"></i>My Profile</a>
-					<a class="dropdown-item" href="/portals"><i class="ti ti-layout-grid me-2"></i>Switch Portal</a>
+<!-- 					<a class="dropdown-item" href="/portals"><i class="ti ti-layout-grid me-2"></i>Switch Portal</a> -->
 					<a class="dropdown-item" href="/superadmin/settings"><i class="ti ti-settings-2 me-2"></i>Settings</a>
 					<hr class="my-2">
 					<a class="dropdown-item logout js-logout-btn" href="javascript:void(0);"><i class="ti ti-logout me-2"></i>Logout</a>

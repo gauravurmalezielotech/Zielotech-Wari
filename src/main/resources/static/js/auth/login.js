@@ -47,12 +47,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     return;
                 }
 
-                sessionStorage.setItem('gatewayToken', result.data.gatewayToken);
+                sessionStorage.setItem('accessToken', result.data.accessToken);
+                sessionStorage.setItem('activePortal', result.data.activePortal);
+                sessionStorage.setItem('portalUserName', result.data.user.fullName);
                 sessionStorage.setItem('userFullName', result.data.user.fullName);
 
-                window.location.href = (result.data && result.data.nextUrl)
-                    ? result.data.nextUrl
-                    : '/portals';
+                window.location.href = (result.data && result.data.dashboardUrl)
+                    ? result.data.dashboardUrl
+                    : '/superadmin/dashboard';
             } catch (err) {
                 console.error('Login failed:', err);
                 errorBox.textContent = 'Unable to connect to server. Please try again.';
