@@ -56,6 +56,28 @@ var vendorsList = [
 	}
 ];
 
+var VENDORS_STORAGE_KEY = 'zielotech_vendors_v1';
+
+function loadVendorsFromStorage() {
+	try {
+		var saved = localStorage.getItem(VENDORS_STORAGE_KEY);
+		if (saved) {
+			var parsed = JSON.parse(saved);
+			if (Array.isArray(parsed)) {
+				vendorsList = parsed;
+				return;
+			}
+		}
+		saveVendorsToStorage();
+	} catch (e) { /* ignore storage errors */ }
+}
+
+function saveVendorsToStorage() {
+	try {
+		localStorage.setItem(VENDORS_STORAGE_KEY, JSON.stringify(vendorsList));
+	} catch (e) { /* ignore storage errors */ }
+}
+
 var pendingDeleteVendorId = null;
 var activeDetailVendorId = null;
 
@@ -81,6 +103,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		if (el) document.body.appendChild(el);
 	});
 
+	loadVendorsFromStorage();
 	renderPhotoSlots('add');
 	renderPhotoSlots('edit');
 	renderVendorsTable();
@@ -141,6 +164,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		};
 
 		vendorsList.unshift(newVendor);
+		saveVendorsToStorage();
 		bootstrap.Modal.getInstance(document.getElementById('add_vendor')).hide();
 		renderVendorsTable();
 	});
@@ -166,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 			var changedFields = [];
 			if ((vendor.companyName || '') !== nextCompanyName) changedFields.push('Company Name');
-			if ((vendor.clientName || '') !== nextClientName)   changedFields.push('Client Name');
+			if ((vendor.clientName || '') !== nextClientName)   changedFields.push('Vendor Name');
 			if ((vendor.contactNo || '') !== nextContactNo)     changedFields.push('Contact No');
 			if ((vendor.emailId || '') !== nextEmailId)         changedFields.push('Email ID');
 			if ((vendor.websiteUrl || '') !== nextWebsiteUrl)   changedFields.push('Website URL');
@@ -187,6 +211,7 @@ document.addEventListener('DOMContentLoaded', function () {
 				vendor.updatedAt = formatDateTime(new Date());
 				vendor.lastUpdatedFields = changedFields;
 			}
+			saveVendorsToStorage();
 		}
 		bootstrap.Modal.getInstance(document.getElementById('edit_vendor')).hide();
 		renderVendorsTable();
@@ -197,6 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		if (pendingDeleteVendorId !== null) {
 			vendorsList = vendorsList.filter(function (v) { return v.id !== pendingDeleteVendorId; });
 			pendingDeleteVendorId = null;
+			saveVendorsToStorage();
 			bootstrap.Modal.getInstance(document.getElementById('delete_modal')).hide();
 			renderVendorsTable();
 		}
@@ -216,7 +242,7 @@ function bindFormValidation(prefix) {
 	});
 
 	clientInput.addEventListener('input', function () {
-		validateRequiredField(clientInput, prefix + 'ClientNameError', 'Client Name is required.');
+		validateRequiredField(clientInput, prefix + 'ClientNameError', 'Vendor Name is required.');
 	});
 
 	contactInput.addEventListener('input', function () {
@@ -316,7 +342,7 @@ function validateVendorForm(prefix, excludeVendorId) {
 	var okClient = validateRequiredField(
 		document.getElementById(prefix + 'ClientName'),
 		prefix + 'ClientNameError',
-		'Client Name is required.'
+		'Vendor Name is required.'
 	);
 	var okContact = validateContactField(prefix);
 	var okEmail = validateEmailField(prefix, excludeVendorId);
@@ -450,7 +476,7 @@ function renderVendorsTable() {
 
 	var tbody = document.getElementById('vendorsTableBody');
 	if (!filtered.length) {
-		tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">No vendor companies found.</td></tr>';
+		tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">No vendor companies found.</td></tr>';
 		return;
 	}
 
@@ -460,6 +486,14 @@ function renderVendorsTable() {
 		var statusBadge = v.status === 'Active'
 			? '<span class="badge badge-success d-inline-flex align-items-center badge-xs"><i class="ti ti-point-filled me-1"></i>Active</span>'
 			: '<span class="badge badge-danger d-inline-flex align-items-center badge-xs"><i class="ti ti-point-filled me-1"></i>Inactive</span>';
+
+		var loginBtnHtml = v.status === 'Active'
+			? '<button type="button" class="btn-vendor-login" title="Open ' + escapeHtml(v.companyName) + ' Dashboard" onclick="loginToVendorDashboard(' + v.id + ')">'
+				+ '<i class="ti ti-login-2 fs-14"></i>Login'
+				+ '</button>'
+			: '<button type="button" class="btn-vendor-login disabled" title="Activate vendor to enable dashboard login" disabled>'
+				+ '<i class="ti ti-lock fs-14"></i>Inactive'
+				+ '</button>';
 
 		var photosCellHtml = '<span class="text-muted small">No photos</span>';
 		if (photos.length > 0) {
@@ -482,6 +516,7 @@ function renderVendorsTable() {
 			+ '<td>' + escapeHtml(v.emailId) + '</td>'
 			+ '<td>' + photosCellHtml + '</td>'
 			+ '<td>' + statusBadge + '</td>'
+			+ '<td>' + loginBtnHtml + '</td>'
 			+ '<td class="text-end"><div class="d-inline-flex align-items-center gap-1">'
 			+ '<a href="javascript:void(0);" class="action-btn action-btn-view" title="View Details" onclick="openVendorDetail(' + v.id + ')"><i class="ti ti-eye"></i></a>'
 			+ '<a href="javascript:void(0);" class="action-btn action-btn-edit" title="Edit Company" onclick="openEditVendor(' + v.id + ')"><i class="ti ti-edit"></i></a>'
@@ -489,6 +524,28 @@ function renderVendorsTable() {
 			+ '</div></td>'
 			+ '</tr>';
 	}).join('');
+}
+
+function loginToVendorDashboard(id) {
+	var v = vendorsList.find(function (item) { return item.id === id; });
+	if (!v || v.status !== 'Active') return;
+
+	try {
+		sessionStorage.setItem('activeVendorSession', JSON.stringify({
+			vendorId: v.id,
+			companyName: v.companyName,
+			vendorName: v.clientName,
+			emailId: v.emailId
+		}));
+	} catch (e) { /* ignore storage errors */ }
+
+	var params = new URLSearchParams({
+		vendorId: v.id,
+		company: v.companyName,
+		vendorName: v.clientName
+	});
+
+	window.location.href = '/client/dashboard?' + params.toString();
 }
 
 function openVendorDetail(id) {
@@ -519,7 +576,7 @@ function openVendorDetail(id) {
 		+ '<div class="vendor-detail-avatar"><img src="' + escapeHtml(primaryImg) + '" alt="Logo" onerror="this.src=\'/assets/img/company/company-01.svg\'"></div>'
 		+ '<div>'
 		+ '<h4 class="text-white fw-bold mb-1" style="font-size: 1.2rem;">' + escapeHtml(v.companyName) + '</h4>'
-		+ '<div class="small" style="color: #cbd5e1;"><i class="ti ti-user me-1"></i>Client: ' + escapeHtml(v.clientName) + '</div>'
+		+ '<div class="small" style="color: #cbd5e1;"><i class="ti ti-user me-1"></i>Vendor: ' + escapeHtml(v.clientName) + '</div>'
 		+ '</div>'
 		+ '</div>'
 		+ '<div class="d-flex align-items-center gap-2">'
@@ -533,7 +590,7 @@ function openVendorDetail(id) {
 		/* Structured Info Tiles */
 		+ '<div class="row g-2 mb-3">'
 		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-building-store"></i></span><div><span class="detail-tile-label">Company Name</span><span class="detail-tile-val">' + escapeHtml(v.companyName) + '</span></div></div></div>'
-		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-user"></i></span><div><span class="detail-tile-label">Client Name</span><span class="detail-tile-val">' + escapeHtml(v.clientName) + '</span></div></div></div>'
+		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-user"></i></span><div><span class="detail-tile-label">Vendor Name</span><span class="detail-tile-val">' + escapeHtml(v.clientName) + '</span></div></div></div>'
 		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-phone"></i></span><div><span class="detail-tile-label">Contact No</span><span class="detail-tile-val">' + escapeHtml(v.contactNo) + '</span></div></div></div>'
 		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-mail"></i></span><div><span class="detail-tile-label">Email ID</span><span class="detail-tile-val">' + escapeHtml(v.emailId) + '</span></div></div></div>'
 		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-world"></i></span><div><span class="detail-tile-label">Website URL</span><span class="detail-tile-val">' + escapeHtml(v.websiteUrl || 'Not provided') + '</span></div></div></div>'

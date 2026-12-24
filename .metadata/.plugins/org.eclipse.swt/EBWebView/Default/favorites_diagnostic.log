@@ -1,0 +1,19 @@
+2026-12-24 05:21:39.909: [INFO] CurrentProfilePath: D:\new-wari\saraplast-enterprise\.metadata\.plugins\org.eclipse.swt\EBWebView\Default
+2026-12-24 05:21:39.910: [INFO] Profiles total count: 1
+2026-12-24 05:21:39.910: [INFO] Profile: name=Profile 1 path=D:\new-wari\saraplast-enterprise\.metadata\.plugins\org.eclipse.swt\EBWebView\Default lastActive=null
+2026-12-24 05:21:39.910: [INFO] LastUsedProfileDir: D:\new-wari\saraplast-enterprise\.metadata\.plugins\org.eclipse.swt\EBWebView\Default
+2026-12-24 05:21:39.910: [INFO] OnDoneLoading sync enabled: 0
+2026-12-24 05:21:39.910: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-24 05:21:39.910: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-24 05:21:39.910: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-24 05:22:02.247: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-24 14:04:13.503: [INFO] CurrentProfilePath: D:\new-wari\saraplast-enterprise\.metadata\.plugins\org.eclipse.swt\EBWebView\Default
+2026-12-24 14:04:13.503: [INFO] Profiles total count: 1
+2026-12-24 14:04:13.503: [INFO] Profile: name=Profile 1 path=D:\new-wari\saraplast-enterprise\.metadata\.plugins\org.eclipse.swt\EBWebView\Default lastActive=2026-12-24T05:21:45.290Z
+2026-12-24 14:04:13.503: [INFO] LastUsedProfileDir: D:\new-wari\saraplast-enterprise\.metadata\.plugins\org.eclipse.swt\EBWebView\Default
+2026-12-24 14:04:13.503: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\new-wari\saraplast-enterprise\.metadata\.plugins\org.eclipse.swt\EBWebView\Default lastActive=2026-12-24T05:21:45.290Z
+2026-12-24 14:04:13.503: [INFO] OnDoneLoading sync enabled: 0
+2026-12-24 14:04:13.503: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-24 14:04:13.503: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-24 14:04:13.503: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-24 14:04:22.004: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1

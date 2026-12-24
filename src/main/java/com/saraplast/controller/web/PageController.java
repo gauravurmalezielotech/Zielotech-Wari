@@ -1,27 +1,24 @@
 package com.saraplast.controller.web;
 
-import org.springframework.stereotype.Controller;
-
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import com.saraplast.security.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.HashMap;
 import java.util.Map;
-import jakarta.servlet.http.HttpSession;
-import org.springframework.web.bind.annotation.RequestParam;
-
 
 @Controller
 public class PageController {
 
-	
-	@Value("${app.cookie.secure:false}")
+    @Value("${app.cookie.secure:false}")
     private boolean cookieSecure;
 
     @GetMapping("/")
@@ -41,6 +38,11 @@ public class PageController {
         return "portals";
     }
 
+    @PostMapping("/portals")
+    public String portalsPost() {
+        return "redirect:/portals";
+    }
+
     private void expireCookie(HttpServletResponse response, String name) {
         ResponseCookie cookie = ResponseCookie.from(name, "")
                 .httpOnly(true)
@@ -52,9 +54,20 @@ public class PageController {
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
-    @PostMapping("/portals")
-    public String portalsPost() {
-        return "redirect:/portals";
+    // Helper: Store logged-in user and selected portal in session
+    private void savePortalSession(HttpSession session, String username, String email,
+                                   String portalCode, String portalName, String defaultUser) {
+        String resolvedUser = (username != null && !username.isBlank()) ? username.trim()
+                : (email != null && !email.isBlank()) ? email.trim() : null;
+
+        if (resolvedUser != null) {
+            session.setAttribute("loggedInUsername", resolvedUser);
+        } else if (session.getAttribute("loggedInUsername") == null) {
+            session.setAttribute("loggedInUsername", defaultUser);
+        }
+
+        session.setAttribute("selectedPortalCode", portalCode);
+        session.setAttribute("selectedPortalName", portalName);
     }
 
     // Step 2: Portal-Specific Login Pages
@@ -88,38 +101,34 @@ public class PageController {
         return "portal-login";
     }
 
-    // Step 3: Handle POST Login Form & Redirect Cleanly (No Password in URL)
-//    @PostMapping("/superadmin/dashboard")
-//    public String superadminLoginSubmit() {
-//        return "redirect:/superadmin/dashboard";
-//    }
-    
- // Step 3: Store logged-in username in session on login submit
+    // Step 3: Handle POST Login Form & Redirect Cleanly
     @PostMapping("/superadmin/dashboard")
     public String superadminLoginSubmit(
             @RequestParam(value = "username", required = false) String username,
             HttpSession session) {
-
-        if (username != null && !username.isBlank()) {
-            session.setAttribute("loggedInUsername", username.trim());
-        }
+        savePortalSession(session, username, null, "SUPERADMIN", "Superadmin Portal", "superadmin");
         return "redirect:/superadmin/dashboard";
     }
 
     @PostMapping("/client/dashboard")
-    public String clientLoginSubmit() {
+    public String clientLoginSubmit(
+            @RequestParam(value = "username", required = false) String username,
+            HttpSession session) {
+        savePortalSession(session, username, null, "CLIENT", "Client Portal", "client_user");
         return "redirect:/client/dashboard";
     }
 
     @PostMapping("/zp/dashboard")
-    public String zpLoginSubmit() {
+    public String zpLoginSubmit(
+            @RequestParam(value = "username", required = false) String username,
+            HttpSession session) {
+        savePortalSession(session, username, null, "ZP", "ZP Portal", "zp_officer");
         return "redirect:/zp/dashboard";
     }
 
- // Logged-in User Profile Page
+    // Logged-in User Profile Page
     @GetMapping("/superadmin/profile")
     public String superadminProfile(HttpSession session, Model model) {
-        // Replace with DB lookup (e.g., userRepository.findByUsername(...)) in backend phase
         String sessionUser = (String) session.getAttribute("loggedInUsername");
 
         Map<String, String> userProfile = new HashMap<>();
@@ -134,59 +143,87 @@ public class PageController {
         userProfile.put("avatar", "/assets/img/profiles/avator1.jpg");
 
         model.addAttribute("userProfile", userProfile);
-        return "superadmin/profile"; // maps to /WEB-INF/views/superadmin/profile.jsp
+        return "superadmin/profile";
     }
+
     // Step 4: Render Dashboards via GET
     @GetMapping("/superadmin/dashboard")
-    public String superadminDashboard() {
+    public String superadminDashboard(HttpSession session) {
+        savePortalSession(session, null, null, "SUPERADMIN", "Superadmin Portal", "superadmin");
         return "superadmin/dashboard";
     }
 
     @GetMapping("/client/dashboard")
-    public String clientDashboard() {
+    public String clientDashboard(
+            @RequestParam(value = "vendorId", required = false) Long vendorId,
+            @RequestParam(value = "company", required = false) String company,
+            @RequestParam(value = "vendorName", required = false) String vendorName,
+            HttpSession session) {
+
+        if (vendorId != null) {
+            session.setAttribute("activeVendorId", vendorId);
+        }
+        if (company != null && !company.isBlank()) {
+            session.setAttribute("activeVendorCompany", company.trim());
+        }
+
+        String portalLabel = (company != null && !company.isBlank())
+                ? company.trim() + " Portal"
+                : "Client Portal";
+
+        savePortalSession(session, vendorName, null, "CLIENT", portalLabel, "client_user");
         return "client/dashboard";
     }
 
     @GetMapping("/zp/dashboard")
-    public String zpDashboard() {
+    public String zpDashboard(HttpSession session) {
+        savePortalSession(session, null, null, "ZP", "ZP Portal", "zp_officer");
         return "zp/dashboard";
     }
-    
-    //User page mapping 
+
+    // Superadmin Module Routes
     @GetMapping("/superadmin/users")
     public String superadminUsers() {
-        return "superadmin/users"; // maps to /WEB-INF/views/superadmin/users.jsp
+        return "superadmin/users";
     }
-    //Vendor page management
+
     @GetMapping("/superadmin/vendors")
     public String superadminVendors() {
-        return "superadmin/vendors"; // maps to /WEB-INF/views/superadmin/vendors.jsp
+        return "superadmin/vendors";
     }
-    
-    //Zp page management
+
     @GetMapping("/superadmin/zp")
     public String superadminZp() {
-        return "superadmin/zp"; // maps to /WEB-INF/views/superadmin/Zp.jsp
+        return "superadmin/zp";
     }
-    // Roles and permission management
+
     @GetMapping("/superadmin/roles")
     public String superadminRoles() {
-        return "superadmin/roles"; // maps to /WEB-INF/views/superadmin/roles.jsp
+        return "superadmin/roles";
     }
-    
- // Delete Account Request Management
+
     @GetMapping("/superadmin/delete-account")
     public String superadminDeleteAccount() {
-        return "superadmin/delete-account"; // maps to /WEB-INF/views/superadmin/delete-account.jsp
+        return "superadmin/delete-account";
     }
-    
- // System Settings -> Security Settings
+
     @GetMapping({"/superadmin/settings", "/superadmin/settings/security"})
     public String superadminSecuritySettings() {
-        return "superadmin/security-settings"; // maps to /WEB-INF/views/superadmin/security-settings.jsp
+        return "superadmin/security-settings";
     }
-   
-    
 
+    @GetMapping("/superadmin/events")
+    public String superadminEvents() {
+        return "superadmin/events";
+    }
 
+    @GetMapping("/superadmin/projects")
+    public String superadminProjects() {
+        return "superadmin/projects";
+    }
+
+    @GetMapping("/superadmin/cities")
+    public String superadminCities() {
+        return "superadmin/cities";
+    }
 }

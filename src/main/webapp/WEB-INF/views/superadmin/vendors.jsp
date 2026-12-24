@@ -288,6 +288,39 @@
 		display: block;
 		word-break: break-word;
 	}
+	
+		/* Vendor Dashboard Login Button */
+	.btn-vendor-login {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		padding: 5px 12px;
+		font-size: 12px;
+		font-weight: 600;
+		border-radius: 8px;
+		background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 100%);
+		color: #ffffff;
+		border: none;
+		cursor: pointer;
+		transition: all 0.18s ease;
+		white-space: nowrap;
+	}
+	.btn-vendor-login:hover {
+		background: linear-gradient(135deg, #0b1f3a 0%, #3730a3 100%);
+		color: #ffffff;
+		transform: translateY(-1px);
+		box-shadow: 0 4px 10px rgba(67, 56, 202, 0.25);
+	}
+	.btn-vendor-login.disabled,
+	.btn-vendor-login:disabled {
+		background: #f1f5f9;
+		color: #94a3b8;
+		border: 1px solid #e2e8f0;
+		cursor: not-allowed;
+		transform: none;
+		box-shadow: none;
+	}
+	
 </style>
 
 <!-- Page Wrapper (closed in footer.jsp) -->
@@ -412,7 +445,7 @@
 						<span class="input-group-text bg-white border-end-0">
 							<i class="ti ti-search fs-14 text-muted"></i>
 						</span>
-						<input type="text" id="vendorSearchInput" class="form-control border-start-0" placeholder="Search company, client, contact, email...">
+						<input type="text" id="vendorSearchInput" class="form-control border-start-0" placeholder="Search company, vendor, contact, email...">
 					</div>
 				</div>
 
@@ -442,12 +475,14 @@
 									</div>
 								</th>
 								<th>Company Name</th>
-								<th>Client Name</th>
+								<th>Vendor Name</th>
 								<th>Contact No</th>
 								<th>Email ID</th>
 								<th>Photos</th>
 								<th>Status</th>
+								<th>Vendor Portal</th>
 								<th class="no-sort text-end">Actions</th>
+								
 							</tr>
 						</thead>
 						<tbody id="vendorsTableBody"></tbody>
@@ -490,9 +525,9 @@
 									</div>
 
 									<div class="col-md-6">
-										<label class="form-label" for="addClientName">Client Name <span class="text-danger">*</span></label>
-										<input type="text" id="addClientName" name="clientName" class="form-control" placeholder="Contact person name" required>
-										<div class="invalid-feedback" id="addClientNameError">Client Name is required.</div>
+										<label class="form-label" for="addClientName">Vendor Name <span class="text-danger">*</span></label>
+										<input type="text" id="addClientName" name="clientName" class="form-control" placeholder="Vendor person name" required>
+										<div class="invalid-feedback" id="addClientNameError">Vendor Name is required.</div>
 									</div>
 
 									<div class="col-md-6">
@@ -590,9 +625,9 @@
 									</div>
 
 									<div class="col-md-6">
-										<label class="form-label" for="editClientName">Client Name <span class="text-danger">*</span></label>
+										<label class="form-label" for="editClientName">Vendor Name <span class="text-danger">*</span></label>
 										<input type="text" id="editClientName" class="form-control" required>
-										<div class="invalid-feedback" id="editClientNameError">Client Name is required.</div>
+										<div class="invalid-feedback" id="editClientNameError">Vendor Name is required.</div>
 									</div>
 
 									<div class="col-md-6">

@@ -57,6 +57,48 @@
 						</li>
 					</ul>
 				</li>
+				
+								<li class="submenu-open">
+					<h6 class="submenu-hdr">Events &amp; Projects</h6>
+					<ul>
+						<!-- Event Management Dropdown -->
+						<li class="submenu">
+							<a href="javascript:void(0);" class="${param.activeMenu == 'events' ? 'subdrop active' : ''}">
+								<i class="ti ti-calendar-event fs-16 me-2"></i>
+								<span>Event Management</span>
+								<span class="menu-arrow"></span>
+							</a>
+							<ul style="${param.activeMenu == 'events' ? 'display: block;' : ''}">
+								<li>
+									<a href="/superadmin/events" class="${param.activeMenu == 'events' ? 'active' : ''}">
+										Add Events
+									</a>
+								</li>
+							</ul>
+						</li>
+
+						<!-- Project Management Dropdown -->
+						<li class="submenu">
+							<a href="javascript:void(0);" class="${param.activeMenu == 'projects' || param.activeMenu == 'cities' ? 'subdrop active' : ''}">
+								<i class="ti ti-briefcase fs-16 me-2"></i>
+								<span>Project Management</span>
+								<span class="menu-arrow"></span>
+							</a>
+							<ul style="${param.activeMenu == 'projects' || param.activeMenu == 'cities' ? 'display: block;' : ''}">
+								<li>
+									<a href="/superadmin/projects" class="${param.activeMenu == 'projects' ? 'active' : ''}">
+										Add Projects
+									</a>
+								</li>
+								<li>
+									<a href="/superadmin/cities" class="${param.activeMenu == 'cities' ? 'active' : ''}">
+										Add Cities
+									</a>
+								</li>
+							</ul>
+						</li>
+					</ul>
+				</li>
 
 				<li class="submenu-open">
 					<h6 class="submenu-hdr">Access Control</h6>
