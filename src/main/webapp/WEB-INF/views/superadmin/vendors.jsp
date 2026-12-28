@@ -367,7 +367,7 @@
 
 		<!-- KPI Summary Row -->
 		<div class="row">
-			<div class="col-xl-3 col-sm-6 d-flex">
+			<div class="col-xl-4 col-sm-6 d-flex">
 				<div class="card flex-fill">
 					<div class="card-body d-flex align-items-center justify-content-between">
 						<div class="d-flex align-items-center overflow-hidden">
@@ -384,7 +384,7 @@
 				</div>
 			</div>
 
-			<div class="col-xl-3 col-sm-6 d-flex">
+			<div class="col-xl-4 col-sm-6 d-flex">
 				<div class="card flex-fill">
 					<div class="card-body d-flex align-items-center justify-content-between">
 						<div class="d-flex align-items-center overflow-hidden">
@@ -401,7 +401,7 @@
 				</div>
 			</div>
 
-			<div class="col-xl-3 col-sm-6 d-flex">
+			<div class="col-xl-4 col-sm-6 d-flex">
 				<div class="card flex-fill">
 					<div class="card-body d-flex align-items-center justify-content-between">
 						<div class="d-flex align-items-center overflow-hidden">
@@ -418,7 +418,7 @@
 				</div>
 			</div>
 
-			<div class="col-xl-3 col-sm-6 d-flex">
+			<!-- <div class="col-xl-3 col-sm-6 d-flex">
 				<div class="card flex-fill">
 					<div class="card-body d-flex align-items-center justify-content-between">
 						<div class="d-flex align-items-center overflow-hidden">
@@ -433,7 +433,7 @@
 						<div id="location-chart"></div>
 					</div>
 				</div>
-			</div>
+			</div> -->
 		</div>
 		<!-- /KPI Summary Row -->
 

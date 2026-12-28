@@ -82,14 +82,40 @@ public class PageController {
     }
 
     @GetMapping("/client/login")
-    public String clientLogin(Model model) {
+    public String clientLogin(
+            @RequestParam(value = "vendorId", required = false) Long vendorId,
+            @RequestParam(value = "company", required = false) String company,
+            @RequestParam(value = "vendorName", required = false) String vendorName,
+            HttpSession session,
+            Model model) {
+
+        if (vendorId != null) {
+            session.setAttribute("activeVendorId", vendorId);
+        }
+        if (company != null && !company.isBlank()) {
+            session.setAttribute("activeVendorCompany", company.trim());
+        }
+        if (vendorName != null && !vendorName.isBlank()) {
+            session.setAttribute("activeVendorName", vendorName.trim());
+        }
+
+        String activeCompany = (company != null && !company.isBlank())
+                ? company.trim()
+                : (String) session.getAttribute("activeVendorCompany");
+
         model.addAttribute("portalCode", "CLIENT");
-        model.addAttribute("portalName", "Client Portal");
-        model.addAttribute("portalTagline", "Services & Applications");
+        model.addAttribute("portalName", (activeCompany != null && !activeCompany.isBlank())
+                ? activeCompany + " Portal"
+                : "Client Portal");
+        model.addAttribute("portalTagline", (activeCompany != null && !activeCompany.isBlank())
+                ? "Vendor Operations & Project Dashboard"
+                : "Services & Applications");
+        model.addAttribute("selectedCompany", activeCompany != null ? activeCompany : "");
         model.addAttribute("themeClass", "theme-client");
         model.addAttribute("dashboardUrl", "/client/dashboard");
         return "portal-login";
     }
+
 
     @GetMapping("/zp/login")
     public String zpLogin(Model model) {
@@ -166,12 +192,18 @@ public class PageController {
         if (company != null && !company.isBlank()) {
             session.setAttribute("activeVendorCompany", company.trim());
         }
+        if (vendorName != null && !vendorName.isBlank()) {
+            session.setAttribute("activeVendorName", vendorName.trim());
+        }
 
-        String portalLabel = (company != null && !company.isBlank())
-                ? company.trim() + " Portal"
+        String resolvedCompany = (String) session.getAttribute("activeVendorCompany");
+        String resolvedVendor  = (String) session.getAttribute("activeVendorName");
+
+        String portalLabel = (resolvedCompany != null && !resolvedCompany.isBlank())
+                ? resolvedCompany + " Portal"
                 : "Client Portal";
 
-        savePortalSession(session, vendorName, null, "CLIENT", portalLabel, "client_user");
+        savePortalSession(session, resolvedVendor, null, "CLIENT", portalLabel, "client_user");
         return "client/dashboard";
     }
 

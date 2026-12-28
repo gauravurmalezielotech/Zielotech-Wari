@@ -442,14 +442,12 @@ function clearAllPhotos(mode) {
 
 function updateStats() {
 	var total = vendorsList.length;
-	var active = vendorsList.filter(function (v) { return v.status === 'Active'; }).length;
-	var inactive = total - active;
-	var locations = new Set(vendorsList.map(function (v) { return v.address; }).filter(function (a) { return a && a.trim() !== ''; })).size;
+		var active = vendorsList.filter(function (v) { return v.status === 'Active'; }).length;
+		var inactive = total - active;
 
-	document.getElementById('statTotalVendors').textContent = total;
-	document.getElementById('statActiveVendors').textContent = active;
-	document.getElementById('statInactiveVendors').textContent = inactive;
-	document.getElementById('statVendorLocations').textContent = locations;
+		document.getElementById('statTotalVendors').textContent = total;
+		document.getElementById('statActiveVendors').textContent = active;
+		document.getElementById('statInactiveVendors').textContent = inactive;
 }
 
 function renderVendorsTable() {
@@ -545,8 +543,9 @@ function loginToVendorDashboard(id) {
 		vendorName: v.clientName
 	});
 
-	window.location.href = '/client/dashboard?' + params.toString();
+	window.location.href = '/client/login?' + params.toString();
 }
+
 
 function openVendorDetail(id) {
 	var v = vendorsList.find(function (item) { return item.id === id; });

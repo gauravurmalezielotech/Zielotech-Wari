@@ -491,7 +491,7 @@
 								<div class="invalid-feedback" id="addEventRegionError">Region / District is required.</div>
 							</div>
 
-							<div class="col-md-4">
+							<!-- <div class="col-md-4">
 								<label class="form-label" for="addStartDate">Start Date <span class="text-danger">*</span></label>
 								<input type="date" id="addStartDate" class="form-control" required>
 								<div class="invalid-feedback" id="addStartDateError">Start Date is required.</div>
@@ -501,7 +501,7 @@
 								<label class="form-label" for="addEndDate">End Date <span class="text-danger">*</span></label>
 								<input type="date" id="addEndDate" class="form-control" required>
 								<div class="invalid-feedback" id="addEndDateError">End Date must be on or after Start Date.</div>
-							</div>
+							</div> -->
 
 							<div class="col-md-4">
 								<label class="form-label" for="addEventStatus">Status <span class="text-danger">*</span></label>
@@ -594,7 +594,7 @@
 								<div class="invalid-feedback" id="editEventRegionError">Region / District is required.</div>
 							</div>
 
-							<div class="col-md-4">
+							<!-- <div class="col-md-4">
 								<label class="form-label" for="editStartDate">Start Date <span class="text-danger">*</span></label>
 								<input type="date" id="editStartDate" class="form-control" required>
 								<div class="invalid-feedback" id="editStartDateError">Start Date is required.</div>
@@ -604,7 +604,7 @@
 								<label class="form-label" for="editEndDate">End Date <span class="text-danger">*</span></label>
 								<input type="date" id="editEndDate" class="form-control" required>
 								<div class="invalid-feedback" id="editEndDateError">End Date must be on or after Start Date.</div>
-							</div>
+							</div> -->
 
 							<div class="col-md-4">
 								<label class="form-label" for="editEventStatus">Status <span class="text-danger">*</span></label>

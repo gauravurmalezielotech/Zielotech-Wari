@@ -156,8 +156,8 @@ document.addEventListener('DOMContentLoaded', function () {
 			eventCode: document.getElementById('addEventCode').value.trim().toUpperCase(),
 			// category: document.getElementById('addEventCategory').value,
 			region: document.getElementById('addEventRegion').value.trim(),
-			startDate: document.getElementById('addStartDate').value,
-			endDate: document.getElementById('addEndDate').value,
+			/*startDate: document.getElementById('addStartDate').value,
+			endDate: document.getElementById('addEndDate').value,*/
 			coordinator: document.getElementById('addCoordinator').value.trim(),
 			contactNo: document.getElementById('addContactNo').value.trim(),
 			status: document.getElementById('addEventStatus').value,
