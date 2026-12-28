@@ -30,6 +30,8 @@ public class AuthDataSeeder implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         ensureRoleExists("ROLE_SUPERADMIN");
+        ensureRoleExists("ROLE_MANAGER");
+        ensureRoleExists("ROLE_EMPLOYEE");
         ensureRoleExists("ROLE_CLIENT");
         ensureRoleExists("ROLE_ZP");
 

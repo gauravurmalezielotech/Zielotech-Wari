@@ -261,15 +261,15 @@
 			</div>
 			<ul class="table-top-head">
 				<li>
-					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export PDF" onclick="alert('PDF export will connect to backend API')">
-						<img src="/assets/img/icons/pdf.svg" alt="PDF">
-					</a>
-				</li>
-				<li>
-					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export Excel" onclick="alert('Excel export will connect to backend API')">
-						<img src="/assets/img/icons/excel.svg" alt="Excel">
-					</a>
-				</li>
+	<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export PDF" onclick="exportUsers('pdf')">
+		<img src="/assets/img/icons/pdf.svg" alt="PDF">
+	</a>
+</li>
+<li>
+	<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export Excel" onclick="exportUsers('excel')">
+		<img src="/assets/img/icons/excel.svg" alt="Excel">
+	</a>
+</li>
 				<li>
 					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh" onclick="resetFilters()">
 						<i class="ti ti-refresh"></i>
