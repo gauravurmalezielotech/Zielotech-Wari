@@ -19,15 +19,13 @@ var eventsList = [
 		eventCode: 'EVT-2027-001',
 		// category: 'Public / Yatra',
 		region: 'Pune District, Maharashtra',
-		startDate: '2026-12-30',
-		endDate: '2027-01-03',
 		coordinator: 'Rohan Deshmukh',
 		contactNo: '+91 9823456701',
 		status: 'Upcoming',
 		description: 'Multi-zone sanitation deployment, live field tracking, and stakeholder reporting across Bhima Koregaon and adjoining routes.',
 		createdAt: '15 Dec 2026, 10:00 AM',
 		updatedAt: '22 Dec 2026, 02:30 PM',
-		lastUpdatedFields: ['End Date', 'Description']
+		lastUpdatedFields: ['Description']
 	},
 	{
 		id: 2,
@@ -35,8 +33,6 @@ var eventsList = [
 		eventCode: 'EVT-2026-014',
 		// category: 'Public / Yatra',
 		region: 'Alandi - Pune, Maharashtra',
-		startDate: '2026-11-28',
-		endDate: '2026-12-08',
 		coordinator: 'Sneha Kulkarni',
 		contactNo: '+91 9823044556',
 		status: 'Completed',
@@ -51,8 +47,6 @@ var eventsList = [
 		eventCode: 'EVT-2026-019',
 		// category: 'Government / ZP',
 		region: 'Haveli & Mulshi, Pune',
-		startDate: '2026-12-20',
-		endDate: '2026-12-28',
 		coordinator: 'Amit Patil',
 		contactNo: '+91 9823099001',
 		status: 'Active',
@@ -71,15 +65,6 @@ function formatDateTime(date) {
 	var datePart = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 	var timePart = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 	return datePart + ', ' + timePart;
-}
-
-function formatShortDate(isoDate) {
-	if (!isoDate) return '-';
-	var parts = isoDate.split('-');
-	if (parts.length !== 3) return isoDate;
-	var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-	if (isNaN(d.getTime())) return isoDate;
-	return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 function generateNextEventCode() {
@@ -156,8 +141,6 @@ document.addEventListener('DOMContentLoaded', function () {
 			eventCode: document.getElementById('addEventCode').value.trim().toUpperCase(),
 			// category: document.getElementById('addEventCategory').value,
 			region: document.getElementById('addEventRegion').value.trim(),
-			/*startDate: document.getElementById('addStartDate').value,
-			endDate: document.getElementById('addEndDate').value,*/
 			coordinator: document.getElementById('addCoordinator').value.trim(),
 			contactNo: document.getElementById('addContactNo').value.trim(),
 			status: document.getElementById('addEventStatus').value,
@@ -184,31 +167,25 @@ document.addEventListener('DOMContentLoaded', function () {
 			var nextCode        = document.getElementById('editEventCode').value.trim().toUpperCase();
 			// var nextCategory = document.getElementById('editEventCategory').value;
 			var nextRegion      = document.getElementById('editEventRegion').value.trim();
-			var nextStartDate   = document.getElementById('editStartDate').value;
-			var nextEndDate     = document.getElementById('editEndDate').value;
 			var nextCoordinator = document.getElementById('editCoordinator').value.trim();
 			var nextContactNo   = document.getElementById('editContactNo').value.trim();
 			var nextStatus      = document.getElementById('editEventStatus').value;
 			var nextDescription = document.getElementById('editDescription').value.trim();
 
 			var changedFields = [];
-			if ((evt.eventName || '') !== nextName)           changedFields.push('Event Name');
-			if ((evt.eventCode || '') !== nextCode)           changedFields.push('Event Code');
-			// if ((evt.category || '') !== nextCategory)     changedFields.push('Category');
-			if ((evt.region || '') !== nextRegion)            changedFields.push('Region');
-			if ((evt.startDate || '') !== nextStartDate)      changedFields.push('Start Date');
-			if ((evt.endDate || '') !== nextEndDate)          changedFields.push('End Date');
-			if ((evt.coordinator || '') !== nextCoordinator)  changedFields.push('Coordinator');
-			if ((evt.contactNo || '') !== nextContactNo)      changedFields.push('Contact No');
-			if ((evt.status || '') !== nextStatus)            changedFields.push('Status');
-			if ((evt.description || '') !== nextDescription)  changedFields.push('Description');
+			if ((evt.eventName || '') !== nextName)          changedFields.push('Event Name');
+			if ((evt.eventCode || '') !== nextCode)          changedFields.push('Event Code');
+			// if ((evt.category || '') !== nextCategory)    changedFields.push('Category');
+			if ((evt.region || '') !== nextRegion)           changedFields.push('Region');
+			if ((evt.coordinator || '') !== nextCoordinator) changedFields.push('Coordinator');
+			if ((evt.contactNo || '') !== nextContactNo)     changedFields.push('Contact No');
+			if ((evt.status || '') !== nextStatus)           changedFields.push('Status');
+			if ((evt.description || '') !== nextDescription) changedFields.push('Description');
 
 			evt.eventName   = nextName;
 			evt.eventCode   = nextCode;
 			// evt.category = nextCategory;
 			evt.region      = nextRegion;
-			evt.startDate   = nextStartDate;
-			evt.endDate     = nextEndDate;
 			evt.coordinator = nextCoordinator;
 			evt.contactNo   = nextContactNo;
 			evt.status      = nextStatus;
@@ -242,8 +219,6 @@ function bindEventFormValidation(prefix) {
 	var codeInput  = document.getElementById(prefix + 'EventCode');
 	// var catSelect = document.getElementById(prefix + 'EventCategory');
 	var regInput   = document.getElementById(prefix + 'EventRegion');
-	var startInput = document.getElementById(prefix + 'StartDate');
-	var endInput   = document.getElementById(prefix + 'EndDate');
 	var phoneInput = document.getElementById(prefix + 'ContactNo');
 
 	nameInput.addEventListener('input', function () {
@@ -265,14 +240,6 @@ function bindEventFormValidation(prefix) {
 
 	regInput.addEventListener('input', function () {
 		setFieldValidity(regInput, prefix + 'EventRegionError', regInput.value.trim().length > 0, 'Region / District is required.');
-	});
-
-	startInput.addEventListener('change', function () {
-		validateEventDates(prefix);
-	});
-
-	endInput.addEventListener('change', function () {
-		validateEventDates(prefix);
 	});
 
 	phoneInput.addEventListener('input', function () {
@@ -324,22 +291,6 @@ function validateEventCode(prefix, excludeId) {
 	return setFieldValidity(inputEl, prefix + 'EventCodeError', true, '');
 }
 
-function validateEventDates(prefix) {
-	var startEl = document.getElementById(prefix + 'StartDate');
-	var endEl   = document.getElementById(prefix + 'EndDate');
-	var okStart = setFieldValidity(startEl, prefix + 'StartDateError', startEl.value.length > 0, 'Start Date is required.');
-	var okEnd = false;
-
-	if (!endEl.value) {
-		okEnd = setFieldValidity(endEl, prefix + 'EndDateError', false, 'End Date is required.');
-	} else if (startEl.value && endEl.value < startEl.value) {
-		okEnd = setFieldValidity(endEl, prefix + 'EndDateError', false, 'End Date cannot be before Start Date.');
-	} else {
-		okEnd = setFieldValidity(endEl, prefix + 'EndDateError', true, '');
-	}
-	return okStart && okEnd;
-}
-
 function validateOptionalContact(prefix) {
 	var inputEl = document.getElementById(prefix + 'ContactNo');
 	var raw = inputEl.value.trim();
@@ -368,14 +319,13 @@ function validateEventForm(prefix, excludeId) {
 		document.getElementById(prefix + 'EventRegion').value.trim().length > 0,
 		'Region / District is required.'
 	);
-	var okDates = validateEventDates(prefix);
 	var okContact = validateOptionalContact(prefix);
 
-	return okName && okCode && okRegion && okDates && okContact;
+	return okName && okCode && okRegion && okContact;
 }
 
 function clearEventValidationState(prefix) {
-	['EventName', 'EventCode', /* 'EventCategory', */ 'EventRegion', 'StartDate', 'EndDate', 'ContactNo'].forEach(function (field) {
+	['EventName', 'EventCode', /* 'EventCategory', */ 'EventRegion', 'ContactNo'].forEach(function (field) {
 		var el = document.getElementById(prefix + field);
 		if (el) el.classList.remove('is-valid', 'is-invalid');
 	});
@@ -432,13 +382,11 @@ function renderEventsTable() {
 		filtered.sort(function (a, b) { return a.eventName.localeCompare(b.eventName); });
 	} else if (sortBy === 'DESC') {
 		filtered.sort(function (a, b) { return b.eventName.localeCompare(a.eventName); });
-	} else if (sortBy === 'START_ASC') {
-		filtered.sort(function (a, b) { return (a.startDate || '').localeCompare(b.startDate || ''); });
 	}
 
 	var tbody = document.getElementById('eventsTableBody');
 	if (!filtered.length) {
-		tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No events found.</td></tr>';
+		tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No events found.</td></tr>';
 		return;
 	}
 
@@ -456,8 +404,6 @@ function renderEventsTable() {
 			+ '<span class="evt-code-tag">' + escapeHtml(e.eventCode) + '</span></div>'
 			+ '</div></td>'
 			// + '<td>' + renderCategoryPill(e.category) + '</td>'
-			+ '<td><div class="fw-medium">' + escapeHtml(formatShortDate(e.startDate)) + '</div>'
-			+ '<small class="text-muted">to ' + escapeHtml(formatShortDate(e.endDate)) + '</small></td>'
 			+ '<td>' + escapeHtml(e.region) + '</td>'
 			+ '<td>' + coordHtml + '</td>'
 			+ '<td>' + renderStatusBadge(e.status) + '</td>'
@@ -497,7 +443,7 @@ function openViewEvent(id) {
 
 		+ '<div class="p-3 px-4">'
 		+ '<div class="row g-2 mb-3">'
-		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-calendar-stats"></i></span><div><span class="detail-tile-label">Event Schedule</span><span class="detail-tile-val">' + escapeHtml(formatShortDate(e.startDate)) + ' &rarr; ' + escapeHtml(formatShortDate(e.endDate)) + '</span></div></div></div>'
+		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-hash"></i></span><div><span class="detail-tile-label">Event Code</span><span class="detail-tile-val">' + escapeHtml(e.eventCode) + '</span></div></div></div>'
 		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-map-pin"></i></span><div><span class="detail-tile-label">Region / District</span><span class="detail-tile-val">' + escapeHtml(e.region) + '</span></div></div></div>'
 		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-user-check"></i></span><div><span class="detail-tile-label">Coordinator</span><span class="detail-tile-val">' + escapeHtml(e.coordinator || 'Not assigned') + '</span></div></div></div>'
 		+ '<div class="col-md-6"><div class="detail-info-tile"><span class="detail-tile-icon"><i class="ti ti-phone"></i></span><div><span class="detail-tile-label">Contact No</span><span class="detail-tile-val">' + escapeHtml(e.contactNo || 'Not provided') + '</span></div></div></div>'
@@ -526,8 +472,6 @@ function openEditEvent(id) {
 	document.getElementById('editEventCode').value = e.eventCode;
 	// document.getElementById('editEventCategory').value = e.category;
 	document.getElementById('editEventRegion').value = e.region;
-	document.getElementById('editStartDate').value = e.startDate;
-	document.getElementById('editEndDate').value = e.endDate;
 	document.getElementById('editCoordinator').value = e.coordinator || '';
 	document.getElementById('editContactNo').value = e.contactNo || '';
 	document.getElementById('editEventStatus').value = e.status;

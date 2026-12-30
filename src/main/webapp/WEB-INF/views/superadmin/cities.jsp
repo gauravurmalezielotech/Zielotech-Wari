@@ -104,7 +104,7 @@
 		padding: 12px 22px;
 	}
 
-	/* Table Icon Badge, Project Pill & Action Buttons */
+	/* Table Icon Badge & Project Pill */
 	.cty-icon-badge {
 		width: 36px;
 		height: 36px;
@@ -129,6 +129,68 @@
 		color: #1d4ed8;
 		border: 1px solid #bfdbfe;
 	}
+
+	/* Inline Active / Inactive Toggle Switch */
+	.cty-status-toggle {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		cursor: pointer;
+		user-select: none;
+		margin: 0;
+	}
+	.cty-status-toggle input[type="checkbox"] {
+		position: absolute;
+		opacity: 0;
+		width: 0;
+		height: 0;
+		pointer-events: none;
+	}
+	.cty-toggle-slider {
+		position: relative;
+		width: 42px;
+		height: 23px;
+		background: #cbd5e1;
+		border-radius: 999px;
+		transition: background-color 0.2s ease;
+		flex-shrink: 0;
+		display: inline-block;
+	}
+	.cty-toggle-slider::after {
+		content: "";
+		position: absolute;
+		top: 3px;
+		left: 3px;
+		width: 17px;
+		height: 17px;
+		border-radius: 50%;
+		background: #ffffff;
+		box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+		transition: transform 0.2s ease;
+	}
+	.cty-status-toggle input[type="checkbox"]:checked + .cty-toggle-slider {
+		background: #10b981;
+	}
+	.cty-status-toggle input[type="checkbox"]:checked + .cty-toggle-slider::after {
+		transform: translateX(19px);
+	}
+	.cty-status-toggle input[type="checkbox"]:focus-visible + .cty-toggle-slider {
+		box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.22);
+	}
+	.cty-toggle-label {
+		font-size: 12px;
+		font-weight: 700;
+		min-width: 52px;
+	}
+	.cty-toggle-label.is-active {
+		color: #059669;
+	}
+	.cty-toggle-label.is-inactive {
+		color: #dc2626;
+	}
+
+	/* Action Buttons */
 	.action-btn {
 		width: 32px;
 		height: 32px;
@@ -225,6 +287,26 @@
 		color: #0f172a;
 		display: block;
 		word-break: break-word;
+	}
+
+	/* Toast Feedback */
+	.cty-toast-wrap {
+		position: fixed;
+		bottom: 24px;
+		right: 24px;
+		z-index: 1090;
+	}
+	.cty-toast-pill {
+		background: #0f172a;
+		color: #ffffff;
+		padding: 10px 16px;
+		border-radius: 10px;
+		font-size: 0.83rem;
+		font-weight: 500;
+		box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
 	}
 </style>
 
@@ -386,7 +468,7 @@
 								<th>City Name</th>
 								<th>Linked Project</th>
 								<th>State / District / Taluka</th>
-								<th>Status</th>
+								<th style="width: 150px;">Status</th>
 								<th class="no-sort text-end">Actions</th>
 							</tr>
 						</thead>
@@ -420,7 +502,6 @@
 				<form id="addCityForm" novalidate>
 					<div class="modal-body cty-modal-body">
 						<div class="row g-3">
-							<!-- Project Dropdown -->
 							<div class="col-12">
 								<label class="form-label" for="addCityProject">Select Project <span class="text-danger">*</span></label>
 								<select id="addCityProject" class="form-select" required>
@@ -429,7 +510,6 @@
 								<div class="invalid-feedback" id="addCityProjectError">Please select a project.</div>
 							</div>
 
-							<!-- Auto-filled State, District, Taluka -->
 							<div class="col-md-4">
 								<label class="form-label" for="addCityState">State <span class="text-muted fw-normal">(Auto)</span></label>
 								<input type="text" id="addCityState" class="form-control readonly-auto-field" placeholder="Auto-filled" readonly>
@@ -445,7 +525,6 @@
 								<input type="text" id="addCityTaluka" class="form-control readonly-auto-field" placeholder="Auto-filled" readonly>
 							</div>
 
-							<!-- City Name & Status -->
 							<div class="col-md-8">
 								<label class="form-label" for="addCityName">City / Town Name <span class="text-danger">*</span></label>
 								<input type="text" id="addCityName" class="form-control" placeholder="e.g. Koregaon Bhima / Alandi / Wagholi" required>
@@ -579,7 +658,15 @@
 	</div>
 	<!-- /Delete City Modal -->
 
-	<script src="/js/superadmin/city-management.js" defer></script>
+	<!-- Toast Feedback -->
+	<div class="cty-toast-wrap d-none" id="ctyToastWrap">
+		<div class="cty-toast-pill">
+			<i class="ti ti-circle-check text-success fs-16"></i>
+			<span id="ctyToastMsg">Updated</span>
+		</div>
+	</div>
+
+	<script src="/js/superadmin/city-management.js?v=4" defer></script>
 
 <%-- 4. Footer --%>
 <jsp:include page="/WEB-INF/views/fragments/footer.jsp" />

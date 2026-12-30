@@ -13,7 +13,7 @@
 
  	
  	<!-- Theme Customizer & Saved Appearance Loader -->
-    <script src="/js/superadmin/theme-customizer.js"></script>
+    <!-- <script src="/js/superadmin/theme-customizer.js"></script> -->
  	
 
 	<!-- Favicon -->

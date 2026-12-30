@@ -1,8 +1,10 @@
-// Shared storage key with project-management.js (replace with fetch('/api/v1/projects') in backend phase)
+// Shared storage keys (replace with fetch('/api/v1/projects') & fetch('/api/v1/cities') in backend phase)
 var PROJECTS_STORAGE_KEY = 'zielotech_projects_v1';
+var CITIES_STORAGE_KEY = 'zielotech_cities_v1';
 
 var DEFAULT_PROJECTS = [
 	{
+		id: 1,
 		projectName: 'Bhima Koregaon Core Zone Sanitation',
 		projectCode: 'PRJ-2027-001',
 		state: 'Maharashtra',
@@ -10,6 +12,7 @@ var DEFAULT_PROJECTS = [
 		taluka: 'Shirur'
 	},
 	{
+		id: 2,
 		projectName: 'Alandi Palkhi Route Units',
 		projectCode: 'PRJ-2026-012',
 		state: 'Maharashtra',
@@ -17,6 +20,7 @@ var DEFAULT_PROJECTS = [
 		taluka: 'Khed'
 	},
 	{
+		id: 3,
 		projectName: 'Haveli Block School & Office Audit',
 		projectCode: 'PRJ-2026-018',
 		state: 'Maharashtra',
@@ -29,6 +33,7 @@ var DEFAULT_PROJECTS = [
 var citiesList = [
 	{
 		id: 1,
+		projectId: 1,
 		cityName: 'Koregaon Bhima',
 		projectName: 'Bhima Koregaon Core Zone Sanitation',
 		state: 'Maharashtra',
@@ -41,6 +46,7 @@ var citiesList = [
 	},
 	{
 		id: 2,
+		projectId: 2,
 		cityName: 'Alandi',
 		projectName: 'Alandi Palkhi Route Units',
 		state: 'Maharashtra',
@@ -53,6 +59,7 @@ var citiesList = [
 	},
 	{
 		id: 3,
+		projectId: 3,
 		cityName: 'Wagholi',
 		projectName: 'Haveli Block School & Office Audit',
 		state: 'Maharashtra',
@@ -67,6 +74,48 @@ var citiesList = [
 
 var pendingDeleteCityId = null;
 var activeDetailCityId = null;
+var ctyToastTimer = null;
+
+function showCityToast(msg) {
+	var wrap = document.getElementById('ctyToastWrap');
+	var label = document.getElementById('ctyToastMsg');
+	if (!wrap || !label) return;
+	label.textContent = msg;
+	wrap.classList.remove('d-none');
+	clearTimeout(ctyToastTimer);
+	ctyToastTimer = setTimeout(function () {
+		wrap.classList.add('d-none');
+	}, 2600);
+}
+
+function loadCitiesFromStorage() {
+	try {
+		var saved = localStorage.getItem(CITIES_STORAGE_KEY);
+		if (saved) {
+			var parsed = JSON.parse(saved);
+			if (Array.isArray(parsed)) {
+				citiesList = parsed.map(function (c) {
+					if ((c.projectId === undefined || c.projectId === null) && c.projectName) {
+						var matchedProj = findProjectByName(c.projectName);
+						if (matchedProj && matchedProj.id !== undefined) {
+							c.projectId = matchedProj.id;
+						}
+					}
+					return c;
+				});
+				saveCitiesToStorage();
+				return;
+			}
+		}
+		saveCitiesToStorage();
+	} catch (e) { /* ignore storage errors */ }
+}
+
+function saveCitiesToStorage() {
+	try {
+		localStorage.setItem(CITIES_STORAGE_KEY, JSON.stringify(citiesList));
+	} catch (e) { /* ignore storage errors */ }
+}
 
 function formatDateTime(date) {
 	var d = date || new Date();
@@ -113,7 +162,6 @@ function populateProjectDropdowns() {
 	var projects = getMasterProjects();
 	var names = projects.map(function (p) { return p.projectName; });
 
-	// Preserve project names already referenced in existing cities
 	citiesList.forEach(function (c) {
 		if (c.projectName && names.indexOf(c.projectName) === -1) {
 			names.push(c.projectName);
@@ -183,11 +231,12 @@ function populateStateFilter() {
 // ==================== INIT ====================
 
 document.addEventListener('DOMContentLoaded', function () {
-	['add-city', 'edit-city', 'view-city', 'delete-modal'].forEach(function (id) {
+	['add-city', 'edit-city', 'view-city', 'delete-modal', 'ctyToastWrap'].forEach(function (id) {
 		var el = document.getElementById(id);
 		if (el) document.body.appendChild(el);
 	});
 
+	loadCitiesFromStorage();
 	populateProjectDropdowns();
 	populateStateFilter();
 	renderCitiesTable();
@@ -195,19 +244,20 @@ document.addEventListener('DOMContentLoaded', function () {
 	bindCityFormValidation('add');
 	bindCityFormValidation('edit');
 
-	// Refresh projects live if updated in another browser tab
 	window.addEventListener('storage', function (e) {
 		if (e.key === PROJECTS_STORAGE_KEY) {
 			populateProjectDropdowns();
+		} else if (e.key === CITIES_STORAGE_KEY) {
+			loadCitiesFromStorage();
+			populateStateFilter();
+			renderCitiesTable();
 		}
 	});
 
-	// Always pull latest projects when opening Add City modal
 	document.getElementById('add-city').addEventListener('show.bs.modal', function () {
 		populateProjectDropdowns();
 	});
 
-	// Clean reset on Add City modal close
 	document.getElementById('add-city').addEventListener('hidden.bs.modal', function () {
 		document.getElementById('addCityForm').reset();
 		document.getElementById('addCityState').value = '';
@@ -216,7 +266,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		clearCityValidationState('add');
 	});
 
-	// View -> Edit shortcut
 	document.getElementById('detailToEditCityBtn').addEventListener('click', function () {
 		if (activeDetailCityId === null) return;
 		var instance = bootstrap.Modal.getInstance(document.getElementById('view-city'));
@@ -244,10 +293,14 @@ document.addEventListener('DOMContentLoaded', function () {
 		e.preventDefault();
 		if (!validateCityForm('add', null)) return;
 
+		var selectedProjectName = document.getElementById('addCityProject').value;
+		var matchedProj = findProjectByName(selectedProjectName);
 		var nowFormatted = formatDateTime(new Date());
+
 		var newCity = {
 			id: Date.now(),
-			projectName: document.getElementById('addCityProject').value,
+			projectId: matchedProj && matchedProj.id !== undefined ? matchedProj.id : null,
+			projectName: selectedProjectName,
 			state: document.getElementById('addCityState').value.trim(),
 			district: document.getElementById('addCityDistrict').value.trim(),
 			taluka: document.getElementById('addCityTaluka').value.trim(),
@@ -259,21 +312,24 @@ document.addEventListener('DOMContentLoaded', function () {
 		};
 
 		citiesList.unshift(newCity);
+		saveCitiesToStorage();
 		bootstrap.Modal.getInstance(document.getElementById('add-city')).hide();
 		populateProjectDropdowns();
 		populateStateFilter();
 		renderCitiesTable();
+		showCityToast('"' + newCity.cityName + '" added successfully');
 	});
 
-	// Edit City Submit (tracks exact updated fields)
+	// Edit City Submit
 	document.getElementById('editCityForm').addEventListener('submit', function (e) {
 		e.preventDefault();
 		var id = Number(document.getElementById('editCityId').value);
 		if (!validateCityForm('edit', id)) return;
 
-		var cty = citiesList.find(function (item) { return item.id === id; });
+		var cty = citiesList.find(function (item) { return String(item.id) === String(id); });
 		if (cty) {
 			var nextProject  = document.getElementById('editCityProject').value;
+			var matchedProj  = findProjectByName(nextProject);
 			var nextState    = document.getElementById('editCityState').value.trim();
 			var nextDistrict = document.getElementById('editCityDistrict').value.trim();
 			var nextTaluka   = document.getElementById('editCityTaluka').value.trim();
@@ -288,6 +344,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			if ((cty.cityName || '') !== nextCityName)    changedFields.push('City Name');
 			if ((cty.status || '') !== nextStatus)        changedFields.push('Status');
 
+			cty.projectId   = matchedProj && matchedProj.id !== undefined ? matchedProj.id : cty.projectId;
 			cty.projectName = nextProject;
 			cty.state       = nextState;
 			cty.district    = nextDistrict;
@@ -299,22 +356,26 @@ document.addEventListener('DOMContentLoaded', function () {
 				cty.updatedAt = formatDateTime(new Date());
 				cty.lastUpdatedFields = changedFields;
 			}
+			saveCitiesToStorage();
 		}
 
 		bootstrap.Modal.getInstance(document.getElementById('edit-city')).hide();
 		populateProjectDropdowns();
 		populateStateFilter();
 		renderCitiesTable();
+		showCityToast('City details updated');
 	});
 
 	// Delete Confirm
 	document.getElementById('confirmDeleteCityBtn').addEventListener('click', function () {
 		if (pendingDeleteCityId !== null) {
-			citiesList = citiesList.filter(function (item) { return item.id !== pendingDeleteCityId; });
+			citiesList = citiesList.filter(function (item) { return String(item.id) !== String(pendingDeleteCityId); });
 			pendingDeleteCityId = null;
+			saveCitiesToStorage();
 			bootstrap.Modal.getInstance(document.getElementById('delete-modal')).hide();
 			populateStateFilter();
 			renderCitiesTable();
+			showCityToast('City deleted');
 		}
 	});
 });
@@ -329,7 +390,6 @@ function bindCityFormValidation(prefix) {
 		setFieldValidity(projectSelect, prefix + 'CityProjectError', projectSelect.value.length > 0, 'Please select a project.');
 		autoFillLocationFromProject(prefix, null);
 
-		// Re-check duplicate city name if city was already typed
 		if (cityInput.value.trim().length > 0) {
 			var excludeId = prefix === 'edit' ? Number(document.getElementById('editCityId').value) : null;
 			validateCityName(prefix, excludeId);
@@ -367,7 +427,7 @@ function validateCityName(prefix, excludeId) {
 	var duplicate = citiesList.some(function (c) {
 		return c.cityName.toLowerCase() === val.toLowerCase()
 			&& c.projectName === projectName
-			&& c.id !== excludeId;
+			&& String(c.id) !== String(excludeId);
 	});
 	if (duplicate) {
 		return setFieldValidity(inputEl, prefix + 'CityNameError', false, 'This city already exists under the selected project.');
@@ -390,7 +450,21 @@ function clearCityValidationState(prefix) {
 	});
 }
 
-// ==================== TABLE & MODALS ====================
+// ==================== TABLE, STATUS TOGGLE & MODALS ====================
+
+window.toggleCityStatus = function (id, isChecked) {
+	var c = citiesList.find(function (item) { return String(item.id) === String(id); });
+	if (!c) return;
+
+	var nextStatus = isChecked ? 'Active' : 'Inactive';
+	c.status = nextStatus;
+	c.updatedAt = formatDateTime(new Date());
+	c.lastUpdatedFields = ['Status'];
+
+	saveCitiesToStorage();
+	renderCitiesTable();
+	showCityToast(c.cityName + ' marked as ' + nextStatus);
+};
 
 function updateCityStats() {
 	var total = citiesList.length;
@@ -438,9 +512,12 @@ function renderCitiesTable() {
 	}
 
 	tbody.innerHTML = filtered.map(function (c) {
-		var statusBadge = c.status === 'Active'
-			? '<span class="badge badge-success d-inline-flex align-items-center badge-xs"><i class="ti ti-point-filled me-1"></i>Active</span>'
-			: '<span class="badge badge-danger d-inline-flex align-items-center badge-xs"><i class="ti ti-point-filled me-1"></i>Inactive</span>';
+		var isActive = c.status === 'Active';
+		var statusToggle = '<label class="cty-status-toggle" title="Toggle Active / Inactive">'
+			+ '<input type="checkbox" ' + (isActive ? 'checked' : '') + ' onchange="toggleCityStatus(' + c.id + ', this.checked)">'
+			+ '<span class="cty-toggle-slider"></span>'
+			+ '<span class="cty-toggle-label ' + (isActive ? 'is-active' : 'is-inactive') + '">' + (isActive ? 'Active' : 'Inactive') + '</span>'
+			+ '</label>';
 
 		return '<tr>'
 			+ '<td><div class="form-check form-check-md"><input class="form-check-input row-check" type="checkbox"></div></td>'
@@ -451,7 +528,7 @@ function renderCitiesTable() {
 			+ '<td><span class="project-link-pill"><i class="ti ti-briefcase"></i>' + escapeHtml(c.projectName) + '</span></td>'
 			+ '<td><div class="fw-medium">' + escapeHtml(c.taluka || '-') + ', ' + escapeHtml(c.district || '-') + '</div>'
 			+ '<small class="text-muted">' + escapeHtml(c.state || '-') + '</small></td>'
-			+ '<td>' + statusBadge + '</td>'
+			+ '<td>' + statusToggle + '</td>'
 			+ '<td class="text-end"><div class="d-inline-flex align-items-center gap-1">'
 			+ '<a href="javascript:void(0);" class="action-btn action-btn-view" title="View Details" onclick="openViewCity(' + c.id + ')"><i class="ti ti-eye"></i></a>'
 			+ '<a href="javascript:void(0);" class="action-btn action-btn-edit" title="Edit City" onclick="openEditCity(' + c.id + ')"><i class="ti ti-edit"></i></a>'
@@ -462,7 +539,7 @@ function renderCitiesTable() {
 }
 
 function openViewCity(id) {
-	var c = citiesList.find(function (item) { return item.id === id; });
+	var c = citiesList.find(function (item) { return String(item.id) === String(id); });
 	if (!c) return;
 
 	activeDetailCityId = id;
@@ -503,7 +580,7 @@ function openViewCity(id) {
 }
 
 function openEditCity(id) {
-	var c = citiesList.find(function (item) { return item.id === id; });
+	var c = citiesList.find(function (item) { return String(item.id) === String(id); });
 	if (!c) return;
 
 	populateProjectDropdowns();
@@ -521,7 +598,7 @@ function openEditCity(id) {
 }
 
 function openDeleteCity(id) {
-	var c = citiesList.find(function (item) { return item.id === id; });
+	var c = citiesList.find(function (item) { return String(item.id) === String(id); });
 	if (!c) return;
 	pendingDeleteCityId = id;
 	document.getElementById('deleteCityName').textContent = c.cityName;

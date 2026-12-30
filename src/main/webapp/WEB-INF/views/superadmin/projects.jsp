@@ -16,7 +16,7 @@
 <style>
 	/* Corporate One-Screen Modals (Matches Events, Users, Vendors & ZP Theme) */
 	.prj-modal-dialog {
-		max-width: 760px;
+		max-width: 820px;
 	}
 	.prj-modal-content {
 		border: none;
@@ -71,7 +71,7 @@
 		background: rgba(255, 255, 255, 0.25);
 	}
 	.prj-modal-body {
-		padding: 18px 22px 16px;
+		padding: 16px 22px 14px;
 		background: #ffffff;
 	}
 	.prj-modal-body .form-label {
@@ -82,8 +82,8 @@
 	}
 	.prj-modal-body .form-control,
 	.prj-modal-body .form-select {
-		font-size: 0.86rem;
-		padding: 8px 11px;
+		font-size: 0.85rem;
+		padding: 7px 11px;
 		border-radius: 8px;
 		border-color: #cbd5e1;
 	}
@@ -95,6 +95,67 @@
 		background: #f8fafc;
 		border-top: 1px solid #e2e8f0;
 		padding: 12px 22px;
+	}
+
+	/* Payment Breakdown Panel */
+	.payment-panel {
+		background: #f8fafc;
+		border: 1px solid #e2e8f0;
+		border-radius: 10px;
+		padding: 12px 14px;
+	}
+	.payment-sub-card {
+		background: #ffffff;
+		border: 1px solid #dbe2ea;
+		border-radius: 9px;
+		padding: 10px 12px;
+		height: 100%;
+	}
+	.payment-sub-card.setup-card {
+		border-left: 3px solid #4338ca;
+	}
+	.payment-sub-card.monthly-card {
+		border-left: 3px solid #0d9488;
+	}
+	.due-balance-input {
+		background-color: #fff7ed !important;
+		border-color: #fdba74 !important;
+		color: #c2410c !important;
+		font-weight: 700;
+	}
+	.due-balance-input.settled {
+		background-color: #f0fdf4 !important;
+		border-color: #86efac !important;
+		color: #15803d !important;
+	}
+	.vtype-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 10.5px;
+		font-weight: 600;
+		padding: 2px 7px;
+		border-radius: 5px;
+	}
+	.vtype-event {
+		background: #eef2ff;
+		color: #4338ca;
+		border: 1px solid #c7d2fe;
+	}
+	.vtype-recurring {
+		background: #ecfeff;
+		color: #0e7490;
+		border: 1px solid #a5f3fc;
+	}
+	.pay-badge-onetime {
+		background: #eff6ff;
+		color: #1d4ed8;
+		border: 1px solid #bfdbfe;
+	}
+	.pay-badge-monthly {
+		background: #f0fdfa;
+		color: #0f766e;
+		border: 1px solid #99f6e4;
 	}
 
 	/* Wari Services Multi-Select Cards */
@@ -136,11 +197,11 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		padding: 8px 10px;
+		padding: 7px 10px;
 		border-radius: 8px;
 		border: 1px solid #dbe2ea;
 		background: #ffffff;
-		font-size: 0.78rem;
+		font-size: 0.77rem;
 		font-weight: 600;
 		color: #334155;
 		transition: all 0.16s ease;
@@ -340,7 +401,7 @@
 			<div class="add-item d-flex">
 				<div class="page-title">
 					<h4 class="fw-bold">Project Management</h4>
-					<h6>Create and manage event-linked projects with vendor, location, and Wari services</h6>
+					<h6>Create and manage event-linked projects with vendor type, schedule, payment terms, and Wari services</h6>
 				</div>
 			</div>
 			<ul class="table-top-head">
@@ -454,11 +515,23 @@
 				</div>
 
 				<div class="d-flex table-dropdown my-xl-auto right-content align-items-center flex-wrap gap-2">
-					<select id="eventFilter" class="form-select form-select-sm" style="width: 175px;">
+					<select id="eventFilter" class="form-select form-select-sm" style="width: 165px;">
 						<option value="ALL">All Events</option>
 					</select>
 
-					<select id="serviceFilter" class="form-select form-select-sm" style="width: 175px;">
+					<select id="vendorTypeFilter" class="form-select form-select-sm" style="width: 145px;">
+						<option value="ALL">All Vendor Types</option>
+						<option value="Event">Event</option>
+						<option value="Recurring">Recurring</option>
+					</select>
+
+					<select id="paymentTypeFilter" class="form-select form-select-sm" style="width: 145px;">
+						<option value="ALL">All Payments</option>
+						<option value="One Time">One Time</option>
+						<option value="Monthly">Monthly</option>
+					</select>
+
+					<select id="serviceFilter" class="form-select form-select-sm" style="width: 165px;">
 						<option value="ALL">All Services</option>
 						<option value="Foot Care Services">Foot Care Services</option>
 						<option value="Toilets Services">Toilets Services</option>
@@ -468,11 +541,11 @@
 						<option value="Security Services">Security Services</option>
 					</select>
 
-					<select id="stateFilter" class="form-select form-select-sm" style="width: 140px;">
+					<select id="stateFilter" class="form-select form-select-sm" style="width: 135px;">
 						<option value="ALL">All States</option>
 					</select>
 
-					<select id="statusFilter" class="form-select form-select-sm" style="width: 130px;">
+					<select id="statusFilter" class="form-select form-select-sm" style="width: 125px;">
 						<option value="ALL">All Status</option>
 						<option value="Active">Active</option>
 						<option value="Planned">Planned</option>
@@ -483,6 +556,7 @@
 
 					<select id="sortFilter" class="form-select form-select-sm" style="width: 155px;">
 						<option value="RECENT">Sort: Recently Added</option>
+						<option value="START_ASC">Sort: Start Date</option>
 						<option value="ASC">Sort: Name (A - Z)</option>
 						<option value="DESC">Sort: Name (Z - A)</option>
 					</select>
@@ -501,8 +575,10 @@
 								</th>
 								<th>Project Name &amp; Code</th>
 								<th>Linked Event</th>
-								<th>Vendor Organization Name</th>
+								<th>Vendor &amp; Type</th>
 								<th>Location</th>
+								<th>Schedule</th>
+								<th>Payment Details</th>
 								<th>Services Provided</th>
 								<th>Status</th>
 								<th class="no-sort text-end">Actions</th>
@@ -528,7 +604,7 @@
 						<span class="prj-header-icon"><i class="ti ti-briefcase-2"></i></span>
 						<div>
 							<h4 class="modal-title">Add New Project</h4>
-							<p class="modal-sub">Create a project linked to an event, vendor company, location, and services</p>
+							<p class="modal-sub">Configure event linkage, vendor type, schedule, payment terms, and Wari services</p>
 						</div>
 					</div>
 					<button type="button" class="prj-close-btn" data-bs-dismiss="modal" aria-label="Close">
@@ -537,7 +613,8 @@
 				</div>
 				<form id="addProjectForm" novalidate>
 					<div class="modal-body prj-modal-body">
-						<div class="row g-3">
+						<div class="row g-2">
+							<!-- Project Name & Code -->
 							<div class="col-md-8">
 								<label class="form-label" for="addProjectName">Project Name <span class="text-danger">*</span></label>
 								<input type="text" id="addProjectName" class="form-control" placeholder="e.g. Bhima Koregaon Sanitation Zone A" required>
@@ -550,7 +627,8 @@
 								<div class="invalid-feedback" id="addProjectCodeError">Project Code is required.</div>
 							</div>
 
-							<div class="col-md-6">
+							<!-- Linked Event, Vendor Company & Vendor Type -->
+							<div class="col-md-4">
 								<label class="form-label" for="addLinkedEvent">Linked Event <span class="text-danger">*</span></label>
 								<select id="addLinkedEvent" class="form-select" required>
 									<option value="">Select Event</option>
@@ -558,7 +636,7 @@
 								<div class="invalid-feedback" id="addLinkedEventError">Please select an event.</div>
 							</div>
 
-							<div class="col-md-6">
+							<div class="col-md-5">
 								<label class="form-label" for="addClientOrg">Vendor Organization Name <span class="text-danger">*</span></label>
 								<select id="addClientOrg" class="form-select" required>
 									<option value="">Select Company</option>
@@ -566,6 +644,17 @@
 								<div class="invalid-feedback" id="addClientOrgError">Please select a company.</div>
 							</div>
 
+							<div class="col-md-3">
+								<label class="form-label" for="addVendorType">Vendor Type <span class="text-danger">*</span></label>
+								<select id="addVendorType" class="form-select" required>
+									<option value="">Select Type</option>
+									<option value="Event">Event</option>
+									<option value="Recurring">Recurring</option>
+								</select>
+								<div class="invalid-feedback" id="addVendorTypeError">Select vendor type.</div>
+							</div>
+
+							<!-- Location Hierarchy -->
 							<div class="col-md-4">
 								<label class="form-label" for="addProjectState">State <span class="text-danger">*</span></label>
 								<select id="addProjectState" class="form-select" required>
@@ -588,6 +677,93 @@
 									<option value="">Select District first</option>
 								</select>
 								<div class="invalid-feedback" id="addProjectTalukaError">Please select a taluka.</div>
+							</div>
+
+							<!-- Schedule & Status -->
+							<div class="col-md-4">
+								<label class="form-label" for="addStartDate">Start Date <span class="text-danger">*</span></label>
+								<input type="date" id="addStartDate" class="form-control" required>
+								<div class="invalid-feedback" id="addStartDateError">Start Date is required.</div>
+							</div>
+
+							<div class="col-md-4">
+								<label class="form-label" for="addEndDate">End Date <span class="text-danger">*</span></label>
+								<input type="date" id="addEndDate" class="form-control" required>
+								<div class="invalid-feedback" id="addEndDateError">End Date cannot be before Start Date.</div>
+							</div>
+
+							<div class="col-md-4">
+								<label class="form-label" for="addProjectStatus">Status <span class="text-danger">*</span></label>
+								<select id="addProjectStatus" class="form-select" required>
+									<option value="Planned" selected>Planned</option>
+									<option value="Active">Active</option>
+									<option value="On Hold">On Hold</option>
+									<option value="Completed">Completed</option>
+									<option value="Cancelled">Cancelled</option>
+								</select>
+							</div>
+
+							<!-- Payment Configuration -->
+							<div class="col-12">
+								<div class="payment-panel">
+									<div class="row g-2 align-items-start">
+										<div class="col-md-4">
+											<label class="form-label" for="addPaymentType">Payment Type <span class="text-danger">*</span></label>
+											<select id="addPaymentType" class="form-select" required>
+												<option value="">Select Payment Type</option>
+												<option value="One Time">One Time</option>
+												<option value="Monthly">Monthly</option>
+											</select>
+											<div class="invalid-feedback" id="addPaymentTypeError">Please select a payment type.</div>
+										</div>
+
+										<!-- One Time Fields: Total Amount, Paid Amount, Due Balance -->
+										<div class="col-md-8 d-none" id="addOneTimeFields">
+											<div class="row g-2">
+												<div class="col-md-4">
+													<label class="form-label" for="addTotalAmount">Total Amount (&#8377;) <span class="text-danger">*</span></label>
+													<input type="number" id="addTotalAmount" class="form-control" min="0" step="0.01" placeholder="e.g. 150000">
+													<div class="invalid-feedback" id="addTotalAmountError">Enter a valid total amount.</div>
+												</div>
+												<div class="col-md-4">
+													<label class="form-label" for="addPaidAmount">Paid Amount (&#8377;) <span class="text-muted fw-normal">(Opt)</span></label>
+													<input type="number" id="addPaidAmount" class="form-control" min="0" step="0.01" placeholder="0">
+													<div class="invalid-feedback" id="addPaidAmountError">Cannot exceed Total Amount.</div>
+												</div>
+												<div class="col-md-4">
+													<label class="form-label" for="addDueBalance">Due Balance (&#8377;)</label>
+													<input type="text" id="addDueBalance" class="form-control due-balance-input" value="&#8377;0" readonly>
+												</div>
+											</div>
+										</div>
+
+										<!-- Monthly Fields: Setup Cost Amount & Monthly Amount -->
+										<div class="col-md-8 d-none" id="addMonthlyFields">
+											<div class="row g-2">
+												<div class="col-md-6">
+													<div class="payment-sub-card setup-card">
+														<div class="d-flex align-items-center justify-content-between mb-1">
+															<label class="form-label mb-0" for="addSetupCost">Setup Cost Amount (&#8377;) <span class="text-danger">*</span></label>
+															<span class="badge bg-primary-transparent text-primary" style="font-size: 10px;">One-Time</span>
+														</div>
+														<input type="number" id="addSetupCost" class="form-control" min="0" step="0.01" placeholder="e.g. 25000">
+														<div class="invalid-feedback" id="addSetupCostError">Enter a valid setup cost (0 or more).</div>
+													</div>
+												</div>
+												<div class="col-md-6">
+													<div class="payment-sub-card monthly-card">
+														<div class="d-flex align-items-center justify-content-between mb-1">
+															<label class="form-label mb-0" for="addMonthlyAmount">Monthly Amount (&#8377;) <span class="text-danger">*</span></label>
+															<span class="badge bg-success-transparent text-success" style="font-size: 10px;">Per Month</span>
+														</div>
+														<input type="number" id="addMonthlyAmount" class="form-control" min="0" step="0.01" placeholder="e.g. 40000">
+														<div class="invalid-feedback" id="addMonthlyAmountError">Enter a valid monthly amount.</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
 							</div>
 
 							<!-- Wari Services Provided -->
@@ -650,17 +826,6 @@
 								</div>
 								<div class="invalid-feedback d-block d-none" id="addServicesError">Please select at least one service.</div>
 							</div>
-
-							<div class="col-md-6">
-								<label class="form-label" for="addProjectStatus">Status <span class="text-danger">*</span></label>
-								<select id="addProjectStatus" class="form-select" required>
-									<option value="Planned" selected>Planned</option>
-									<option value="Active">Active</option>
-									<option value="On Hold">On Hold</option>
-									<option value="Completed">Completed</option>
-									<option value="Cancelled">Cancelled</option>
-								</select>
-							</div>
 						</div>
 					</div>
 					<div class="modal-footer prj-modal-footer">
@@ -684,7 +849,7 @@
 						<span class="prj-header-icon"><i class="ti ti-edit"></i></span>
 						<div>
 							<h4 class="modal-title">Edit Project</h4>
-							<p class="modal-sub" id="editProjectSubtitle">Update project details, location, services, and status</p>
+							<p class="modal-sub" id="editProjectSubtitle">Update project details, schedule, payment terms, and services</p>
 						</div>
 					</div>
 					<button type="button" class="prj-close-btn" data-bs-dismiss="modal" aria-label="Close">
@@ -694,7 +859,8 @@
 				<form id="editProjectForm" novalidate>
 					<input type="hidden" id="editProjectId">
 					<div class="modal-body prj-modal-body">
-						<div class="row g-3">
+						<div class="row g-2">
+							<!-- Project Name & Code -->
 							<div class="col-md-8">
 								<label class="form-label" for="editProjectName">Project Name <span class="text-danger">*</span></label>
 								<input type="text" id="editProjectName" class="form-control" required>
@@ -707,7 +873,8 @@
 								<div class="invalid-feedback" id="editProjectCodeError">Project Code is required.</div>
 							</div>
 
-							<div class="col-md-6">
+							<!-- Linked Event, Vendor Company & Vendor Type -->
+							<div class="col-md-4">
 								<label class="form-label" for="editLinkedEvent">Linked Event <span class="text-danger">*</span></label>
 								<select id="editLinkedEvent" class="form-select" required>
 									<option value="">Select Event</option>
@@ -715,7 +882,7 @@
 								<div class="invalid-feedback" id="editLinkedEventError">Please select an event.</div>
 							</div>
 
-							<div class="col-md-6">
+							<div class="col-md-5">
 								<label class="form-label" for="editClientOrg">Vendor Organization Name <span class="text-danger">*</span></label>
 								<select id="editClientOrg" class="form-select" required>
 									<option value="">Select Company</option>
@@ -723,6 +890,17 @@
 								<div class="invalid-feedback" id="editClientOrgError">Please select a company.</div>
 							</div>
 
+							<div class="col-md-3">
+								<label class="form-label" for="editVendorType">Vendor Type <span class="text-danger">*</span></label>
+								<select id="editVendorType" class="form-select" required>
+									<option value="">Select Type</option>
+									<option value="Event">Event</option>
+									<option value="Recurring">Recurring</option>
+								</select>
+								<div class="invalid-feedback" id="editVendorTypeError">Select vendor type.</div>
+							</div>
+
+							<!-- Location Hierarchy -->
 							<div class="col-md-4">
 								<label class="form-label" for="editProjectState">State <span class="text-danger">*</span></label>
 								<select id="editProjectState" class="form-select" required>
@@ -745,6 +923,93 @@
 									<option value="">Select District first</option>
 								</select>
 								<div class="invalid-feedback" id="editProjectTalukaError">Please select a taluka.</div>
+							</div>
+
+							<!-- Schedule & Status -->
+							<div class="col-md-4">
+								<label class="form-label" for="editStartDate">Start Date <span class="text-danger">*</span></label>
+								<input type="date" id="editStartDate" class="form-control" required>
+								<div class="invalid-feedback" id="editStartDateError">Start Date is required.</div>
+							</div>
+
+							<div class="col-md-4">
+								<label class="form-label" for="editEndDate">End Date <span class="text-danger">*</span></label>
+								<input type="date" id="editEndDate" class="form-control" required>
+								<div class="invalid-feedback" id="editEndDateError">End Date cannot be before Start Date.</div>
+							</div>
+
+							<div class="col-md-4">
+								<label class="form-label" for="editProjectStatus">Status <span class="text-danger">*</span></label>
+								<select id="editProjectStatus" class="form-select" required>
+									<option value="Planned">Planned</option>
+									<option value="Active">Active</option>
+									<option value="On Hold">On Hold</option>
+									<option value="Completed">Completed</option>
+									<option value="Cancelled">Cancelled</option>
+								</select>
+							</div>
+
+							<!-- Payment Configuration -->
+							<div class="col-12">
+								<div class="payment-panel">
+									<div class="row g-2 align-items-start">
+										<div class="col-md-4">
+											<label class="form-label" for="editPaymentType">Payment Type <span class="text-danger">*</span></label>
+											<select id="editPaymentType" class="form-select" required>
+												<option value="">Select Payment Type</option>
+												<option value="One Time">One Time</option>
+												<option value="Monthly">Monthly</option>
+											</select>
+											<div class="invalid-feedback" id="editPaymentTypeError">Please select a payment type.</div>
+										</div>
+
+										<!-- One Time Fields -->
+										<div class="col-md-8 d-none" id="editOneTimeFields">
+											<div class="row g-2">
+												<div class="col-md-4">
+													<label class="form-label" for="editTotalAmount">Total Amount (&#8377;) <span class="text-danger">*</span></label>
+													<input type="number" id="editTotalAmount" class="form-control" min="0" step="0.01" placeholder="e.g. 150000">
+													<div class="invalid-feedback" id="editTotalAmountError">Enter a valid total amount.</div>
+												</div>
+												<div class="col-md-4">
+													<label class="form-label" for="editPaidAmount">Paid Amount (&#8377;) <span class="text-muted fw-normal">(Opt)</span></label>
+													<input type="number" id="editPaidAmount" class="form-control" min="0" step="0.01" placeholder="0">
+													<div class="invalid-feedback" id="editPaidAmountError">Cannot exceed Total Amount.</div>
+												</div>
+												<div class="col-md-4">
+													<label class="form-label" for="editDueBalance">Due Balance (&#8377;)</label>
+													<input type="text" id="editDueBalance" class="form-control due-balance-input" value="&#8377;0" readonly>
+												</div>
+											</div>
+										</div>
+
+										<!-- Monthly Fields -->
+										<div class="col-md-8 d-none" id="editMonthlyFields">
+											<div class="row g-2">
+												<div class="col-md-6">
+													<div class="payment-sub-card setup-card">
+														<div class="d-flex align-items-center justify-content-between mb-1">
+															<label class="form-label mb-0" for="editSetupCost">Setup Cost Amount (&#8377;) <span class="text-danger">*</span></label>
+															<span class="badge bg-primary-transparent text-primary" style="font-size: 10px;">One-Time</span>
+														</div>
+														<input type="number" id="editSetupCost" class="form-control" min="0" step="0.01" placeholder="e.g. 25000">
+														<div class="invalid-feedback" id="editSetupCostError">Enter a valid setup cost (0 or more).</div>
+													</div>
+												</div>
+												<div class="col-md-6">
+													<div class="payment-sub-card monthly-card">
+														<div class="d-flex align-items-center justify-content-between mb-1">
+															<label class="form-label mb-0" for="editMonthlyAmount">Monthly Amount (&#8377;) <span class="text-danger">*</span></label>
+															<span class="badge bg-success-transparent text-success" style="font-size: 10px;">Per Month</span>
+														</div>
+														<input type="number" id="editMonthlyAmount" class="form-control" min="0" step="0.01" placeholder="e.g. 40000">
+														<div class="invalid-feedback" id="editMonthlyAmountError">Enter a valid monthly amount.</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
 							</div>
 
 							<!-- Wari Services Provided -->
@@ -806,17 +1071,6 @@
 									</div>
 								</div>
 								<div class="invalid-feedback d-block d-none" id="editServicesError">Please select at least one service.</div>
-							</div>
-
-							<div class="col-md-6">
-								<label class="form-label" for="editProjectStatus">Status <span class="text-danger">*</span></label>
-								<select id="editProjectStatus" class="form-select" required>
-									<option value="Planned">Planned</option>
-									<option value="Active">Active</option>
-									<option value="On Hold">On Hold</option>
-									<option value="Completed">Completed</option>
-									<option value="Cancelled">Cancelled</option>
-								</select>
 							</div>
 						</div>
 					</div>

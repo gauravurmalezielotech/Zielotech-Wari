@@ -80,7 +80,7 @@ public class PageController {
         model.addAttribute("dashboardUrl", "/superadmin/dashboard");
         return "portal-login";
     }
-
+//Vendor Management=client separate login portal 
     @GetMapping("/client/login")
     public String clientLogin(
             @RequestParam(value = "vendorId", required = false) Long vendorId,
@@ -178,7 +178,7 @@ public class PageController {
         savePortalSession(session, null, null, "SUPERADMIN", "Superadmin Portal", "superadmin");
         return "superadmin/dashboard";
     }
-
+//Vendor Management Dashboard Mapping
     @GetMapping("/client/dashboard")
     public String clientDashboard(
             @RequestParam(value = "vendorId", required = false) Long vendorId,
@@ -258,4 +258,42 @@ public class PageController {
     public String superadminCities() {
         return "superadmin/cities";
     }
+    
+    // Client / Vendor Portal Modules
+    @GetMapping("/client/admins")
+    public String clientAdmins() {
+        return "client/admins";
+    }
+
+    @GetMapping("/client/projects")
+    public String clientProjects() {
+        return "client/projects";
+    }
+
+    @GetMapping("/client/cities")
+    public String clientCities() {
+        return "client/cities";
+    }
+
+    @GetMapping("/client/sites")
+    public String clientSites() {
+        return "client/sites";
+    }
+
+
+    @GetMapping("/client/all-projects")
+    public String clientAllProjects() {
+        return "client/all-projects";
+    }
+
+    @GetMapping("/client/reports")
+    public String clientReports() {
+        return "client/reports";
+    }
+
+    @GetMapping("/client/area-report")
+    public String clientAreaReport() {
+        return "client/area-report";
+    }
+
 }

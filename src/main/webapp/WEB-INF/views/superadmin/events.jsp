@@ -403,7 +403,6 @@
 
 					<select id="sortFilter" class="form-select form-select-sm" style="width: 170px;">
 						<option value="RECENT">Sort: Recently Added</option>
-						<option value="START_ASC">Sort: Start Date</option>
 						<option value="ASC">Sort: Name (A - Z)</option>
 						<option value="DESC">Sort: Name (Z - A)</option>
 					</select>
@@ -422,7 +421,6 @@
 								</th>
 								<th>Event Name &amp; Code</th>
 								<%-- <th>Category</th> --%>
-								<th>Schedule</th>
 								<th>Region / District</th>
 								<th>Coordinator</th>
 								<th>Status</th>
@@ -485,23 +483,11 @@
 							</div>
 							--%>
 
-							<div class="col-12">
+							<div class="col-md-8">
 								<label class="form-label" for="addEventRegion">Region / District <span class="text-danger">*</span></label>
 								<input type="text" id="addEventRegion" class="form-control" placeholder="e.g. Pune District, Maharashtra" required>
 								<div class="invalid-feedback" id="addEventRegionError">Region / District is required.</div>
 							</div>
-
-							<!-- <div class="col-md-4">
-								<label class="form-label" for="addStartDate">Start Date <span class="text-danger">*</span></label>
-								<input type="date" id="addStartDate" class="form-control" required>
-								<div class="invalid-feedback" id="addStartDateError">Start Date is required.</div>
-							</div>
-
-							<div class="col-md-4">
-								<label class="form-label" for="addEndDate">End Date <span class="text-danger">*</span></label>
-								<input type="date" id="addEndDate" class="form-control" required>
-								<div class="invalid-feedback" id="addEndDateError">End Date must be on or after Start Date.</div>
-							</div> -->
 
 							<div class="col-md-4">
 								<label class="form-label" for="addEventStatus">Status <span class="text-danger">*</span></label>
@@ -551,7 +537,7 @@
 						<span class="evt-header-icon"><i class="ti ti-calendar-cog"></i></span>
 						<div>
 							<h4 class="modal-title">Edit Event</h4>
-							<p class="modal-sub" id="editEventSubtitle">Update event details, schedule, and status</p>
+							<p class="modal-sub" id="editEventSubtitle">Update event details, region, and status</p>
 						</div>
 					</div>
 					<button type="button" class="evt-close-btn" data-bs-dismiss="modal" aria-label="Close">
@@ -588,23 +574,11 @@
 							</div>
 							--%>
 
-							<div class="col-12">
+							<div class="col-md-8">
 								<label class="form-label" for="editEventRegion">Region / District <span class="text-danger">*</span></label>
 								<input type="text" id="editEventRegion" class="form-control" required>
 								<div class="invalid-feedback" id="editEventRegionError">Region / District is required.</div>
 							</div>
-
-							<!-- <div class="col-md-4">
-								<label class="form-label" for="editStartDate">Start Date <span class="text-danger">*</span></label>
-								<input type="date" id="editStartDate" class="form-control" required>
-								<div class="invalid-feedback" id="editStartDateError">Start Date is required.</div>
-							</div>
-
-							<div class="col-md-4">
-								<label class="form-label" for="editEndDate">End Date <span class="text-danger">*</span></label>
-								<input type="date" id="editEndDate" class="form-control" required>
-								<div class="invalid-feedback" id="editEndDateError">End Date must be on or after Start Date.</div>
-							</div> -->
 
 							<div class="col-md-4">
 								<label class="form-label" for="editEventStatus">Status <span class="text-danger">*</span></label>
