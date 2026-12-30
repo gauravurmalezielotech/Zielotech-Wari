@@ -16,7 +16,7 @@
 <style>
 	/* Compact One-Screen Corporate Modals (Matches ZP Theme) */
 	.vendor-modal-dialog {
-		max-width: 940px;
+		max-width: 990px;
 	}
 	.vendor-modal-content {
 		border: none;
@@ -97,21 +97,64 @@
 		padding: 12px 22px;
 	}
 
-	/* Right-Side Photo Panel */
+	/* Right-Side Media Upload Panel */
 	.vendor-photo-panel {
 		background: #f8fafc;
 		border: 1px solid #e2e8f0;
 		border-radius: 12px;
-		padding: 14px;
+		padding: 12px;
 		height: 100%;
 		display: flex;
 		flex-direction: column;
 	}
+	.media-upload-box {
+		background: #ffffff;
+		border: 1px solid #e2e8f0;
+		border-radius: 10px;
+		padding: 10px;
+	}
+	.logo-preview-slot {
+		position: relative;
+		width: 84px;
+		height: 84px;
+		border-radius: 10px;
+		border: 1.5px dashed #cbd5e1;
+		background: #f8fafc;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+		flex-shrink: 0;
+	}
+	.logo-preview-slot img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		padding: 4px;
+		background: #ffffff;
+	}
+	.banner-preview-slot {
+		position: relative;
+		width: 100%;
+		height: 76px;
+		border-radius: 9px;
+		border: 1.5px dashed #cbd5e1;
+		background: #f8fafc;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+	}
+	.banner-preview-slot img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
 	.photo-preview-grid {
 		display: grid;
-		grid-template-columns: repeat(2, 1fr);
+		grid-template-columns: repeat(3, 1fr);
 		gap: 8px;
-		max-height: 225px;
+		max-height: 135px;
 		overflow-y: auto;
 		padding-right: 2px;
 	}
@@ -119,6 +162,19 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
 		gap: 10px;
+	}
+	.detail-banner-strip {
+		width: 100%;
+		max-height: 150px;
+		border-radius: 10px;
+		overflow: hidden;
+		border: 1px solid #e2e8f0;
+		margin-bottom: 12px;
+	}
+	.detail-banner-strip img {
+		width: 100%;
+		height: 145px;
+		object-fit: cover;
 	}
 	.photo-item {
 		position: relative;
@@ -156,11 +212,11 @@
 	}
 	.photo-empty-box {
 		flex: 1;
-		min-height: 180px;
+		min-height: 92px;
 		border: 1.5px dashed #cbd5e1;
 		border-radius: 10px;
-		background: #ffffff;
-		padding: 16px;
+		background: #f8fafc;
+		padding: 10px;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -246,7 +302,7 @@
 	.vendor-detail-avatar img {
 		width: 100%;
 		height: 100%;
-		object-fit: cover;
+		object-fit: contain;
 		border-radius: 10px;
 	}
 	.detail-info-tile {
@@ -288,8 +344,8 @@
 		display: block;
 		word-break: break-word;
 	}
-	
-		/* Vendor Dashboard Login Button */
+
+	/* Vendor Dashboard Login Button */
 	.btn-vendor-login {
 		display: inline-flex;
 		align-items: center;
@@ -320,7 +376,6 @@
 		transform: none;
 		box-shadow: none;
 	}
-	
 </style>
 
 <!-- Page Wrapper (closed in footer.jsp) -->
@@ -332,17 +387,17 @@
 			<div class="add-item d-flex">
 				<div class="page-title">
 					<h4 class="fw-bold">Vendor Management</h4>
-					<h6>Manage vendor companies, contacts, photos, and status</h6>
+					<h6>Manage vendor companies, GST details, contacts, photos, and status</h6>
 				</div>
 			</div>
 			<ul class="table-top-head">
 				<li>
-					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export PDF" onclick="alert('PDF export will connect to backend API')">
+					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export PDF" onclick="exportVendors('pdf')">
 						<img src="/assets/img/icons/pdf.svg" alt="PDF">
 					</a>
 				</li>
 				<li>
-					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export Excel" onclick="alert('Excel export will connect to backend API')">
+					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export Excel" onclick="exportVendors('excel')">
 						<img src="/assets/img/icons/excel.svg" alt="Excel">
 					</a>
 				</li>
@@ -417,23 +472,6 @@
 					</div>
 				</div>
 			</div>
-
-			<!-- <div class="col-xl-3 col-sm-6 d-flex">
-				<div class="card flex-fill">
-					<div class="card-body d-flex align-items-center justify-content-between">
-						<div class="d-flex align-items-center overflow-hidden">
-							<span class="avatar avatar-lg bg-skyblue flex-shrink-0">
-								<i class="ti ti-map-pin-check fs-16"></i>
-							</span>
-							<div class="ms-2 overflow-hidden">
-								<p class="fs-12 fw-medium mb-1 text-truncate">Vendor Locations</p>
-								<h4 id="statVendorLocations">0</h4>
-							</div>
-						</div>
-						<div id="location-chart"></div>
-					</div>
-				</div>
-			</div> -->
 		</div>
 		<!-- /KPI Summary Row -->
 
@@ -445,7 +483,7 @@
 						<span class="input-group-text bg-white border-end-0">
 							<i class="ti ti-search fs-14 text-muted"></i>
 						</span>
-						<input type="text" id="vendorSearchInput" class="form-control border-start-0" placeholder="Search company, vendor, contact, email...">
+						<input type="text" id="vendorSearchInput" class="form-control border-start-0" placeholder="Search company, vendor, GST, contact, email...">
 					</div>
 				</div>
 
@@ -475,19 +513,26 @@
 									</div>
 								</th>
 								<th>Company Name</th>
-								<th>Vendor Name</th>
+								<th>Customer Name</th>
 								<th>Contact No</th>
 								<th>Email ID</th>
 								<th>Photos</th>
 								<th>Status</th>
 								<th>Vendor Portal</th>
 								<th class="no-sort text-end">Actions</th>
-								
 							</tr>
 						</thead>
 						<tbody id="vendorsTableBody"></tbody>
 					</table>
 				</div>
+			</div>
+
+			<!-- Pagination Footer (10 Records Per Page) -->
+			<div class="card-footer bg-white border-top d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3" id="vendorPaginationBar">
+				<div class="small text-muted" id="vendorPaginationInfo">Showing 0 entries</div>
+				<nav aria-label="Vendor list pages">
+					<ul class="pagination pagination-sm mb-0" id="vendorPaginationControls"></ul>
+				</nav>
 			</div>
 		</div>
 		<!-- /Vendor List Card -->
@@ -505,7 +550,7 @@
 						<span class="vendor-header-icon"><i class="ti ti-building-store"></i></span>
 						<div>
 							<h4 class="modal-title">Add Vendor Company</h4>
-							<p class="modal-sub">Enter company details, contact info, and optional photos</p>
+							<p class="modal-sub">Enter company details, GST info, logo, banner, and optional photos</p>
 						</div>
 					</div>
 					<button type="button" class="vendor-close-btn" data-bs-dismiss="modal" aria-label="Close">
@@ -515,8 +560,8 @@
 				<form id="addVendorForm" novalidate>
 					<div class="modal-body vendor-modal-body">
 						<div class="row g-3">
-							<!-- Left Column: All Form Fields -->
-							<div class="col-lg-8">
+							<!-- Left Column: Company & GST Details -->
+							<div class="col-lg-7">
 								<div class="row g-2">
 									<div class="col-md-6">
 										<label class="form-label" for="addCompanyName">Company Name <span class="text-danger">*</span></label>
@@ -525,9 +570,9 @@
 									</div>
 
 									<div class="col-md-6">
-										<label class="form-label" for="addClientName">Vendor Name <span class="text-danger">*</span></label>
+										<label class="form-label" for="addClientName">Customer Name <span class="text-danger">*</span></label>
 										<input type="text" id="addClientName" name="clientName" class="form-control" placeholder="Vendor person name" required>
-										<div class="invalid-feedback" id="addClientNameError">Vendor Name is required.</div>
+										<div class="invalid-feedback" id="addClientNameError">Customer Name is required.</div>
 									</div>
 
 									<div class="col-md-6">
@@ -542,12 +587,13 @@
 										<div class="invalid-feedback" id="addEmailIdError">Enter a valid email address.</div>
 									</div>
 
-									<div class="col-md-8">
-										<label class="form-label" for="addWebsiteUrl">Website URL <span class="text-muted fw-normal">(Optional)</span></label>
-										<input type="text" id="addWebsiteUrl" name="websiteUrl" class="form-control" placeholder="https://www.example.com">
+									<div class="col-md-6">
+										<label class="form-label" for="addGstNo">GST No <span class="text-muted fw-normal">(Optional)</span></label>
+										<input type="text" id="addGstNo" name="gstNo" class="form-control text-uppercase" placeholder="e.g. 27AABCU9603R1ZM" maxlength="15">
+										<div class="invalid-feedback" id="addGstNoError">Enter a valid 15-character GST No (e.g. 27AABCU9603R1ZM).</div>
 									</div>
 
-									<div class="col-md-4">
+									<div class="col-md-6">
 										<label class="form-label" for="addVendorStatus">Status <span class="text-danger">*</span></label>
 										<select id="addVendorStatus" name="status" class="form-select" required>
 											<option value="Active" selected>Active</option>
@@ -556,29 +602,73 @@
 									</div>
 
 									<div class="col-12">
+										<label class="form-label" for="addWebsiteUrl">Website URL <span class="text-muted fw-normal">(Optional)</span></label>
+										<input type="text" id="addWebsiteUrl" name="websiteUrl" class="form-control" placeholder="https://www.example.com">
+									</div>
+
+									<div class="col-12">
 										<label class="form-label" for="addAddress">Address <span class="text-muted fw-normal">(Optional)</span></label>
-										<textarea id="addAddress" name="address" class="form-control" rows="2" placeholder="Enter office or warehouse address"></textarea>
+										<textarea id="addAddress" name="address" class="form-control" rows="3" placeholder="Enter office or warehouse address"></textarea>
 									</div>
 								</div>
 							</div>
 
-							<!-- Right Column: Compact Multi-Photo Uploader -->
-							<div class="col-lg-4">
-								<div class="vendor-photo-panel">
-									<div class="d-flex align-items-center justify-content-between mb-2">
-										<span class="fw-bold small text-dark">
-											Photos <span class="badge bg-primary ms-1" id="addPhotoCount">0</span>
-										</span>
-										<div class="d-flex gap-1">
-											<label class="btn btn-xs btn-primary py-1 px-2 mb-0" style="cursor: pointer; font-size: 11px;">
-												<i class="ti ti-upload me-1"></i>Add
-												<input type="file" id="addPhotosInput" name="photos" accept="image/*" multiple class="d-none" onchange="handleMultiPhotos(this, 'add')">
-											</label>
-											<button type="button" class="btn btn-xs btn-outline-danger py-1 px-2 d-none" id="addClearPhotosBtn" style="font-size: 11px;" onclick="clearAllPhotos('add')">Clear</button>
+							<!-- Right Column: Logo, Banner & Additional Photos -->
+							<div class="col-lg-5">
+								<div class="vendor-photo-panel gap-2">
+									<div id="addPhotoWarning" class="alert alert-warning py-1 px-2 small d-none mb-0"></div>
+
+									<!-- Box 1: Logo Image (Auto-adjusted to 300x300 standard size) -->
+									<div class="media-upload-box">
+										<div class="d-flex align-items-center justify-content-between mb-1">
+											<span class="fw-bold small text-dark">Logo Image <span class="text-muted fw-normal">(Optional)</span></span>
+											<div class="d-flex gap-1">
+												<label class="btn btn-xs btn-primary py-1 px-2 mb-0" style="cursor: pointer; font-size: 11px;">
+													<i class="ti ti-upload me-1"></i>Upload
+													<input type="file" id="addLogoInput" name="logo" accept="image/*" class="d-none" onchange="handleSingleImage(this, 'add', 'logo')">
+												</label>
+												<button type="button" class="btn btn-xs btn-outline-danger py-1 px-2 d-none" id="addClearLogoBtn" style="font-size: 11px;" onclick="clearSingleImage('add', 'logo')">Remove</button>
+											</div>
+										</div>
+										<div class="d-flex align-items-center gap-2">
+											<div class="logo-preview-slot" id="addLogoPreviewBox"></div>
+											<div class="small text-muted" style="font-size: 11px; line-height: 1.35;">
+												Standard logo size (<strong>300&times;300 px</strong>). Oversized images auto-adjust proportionally.
+											</div>
 										</div>
 									</div>
-									<div id="addPhotoWarning" class="alert alert-warning py-1 px-2 small d-none mb-2"></div>
-									<div id="addPhotoSlots" class="flex-grow-1 d-flex flex-column"></div>
+
+									<!-- Box 2: Banner Image (Optional) -->
+									<div class="media-upload-box">
+										<div class="d-flex align-items-center justify-content-between mb-1">
+											<span class="fw-bold small text-dark">Banner Image <span class="text-muted fw-normal">(Optional)</span></span>
+											<div class="d-flex gap-1">
+												<label class="btn btn-xs btn-primary py-1 px-2 mb-0" style="cursor: pointer; font-size: 11px;">
+													<i class="ti ti-upload me-1"></i>Upload
+													<input type="file" id="addBannerInput" name="banner" accept="image/*" class="d-none" onchange="handleSingleImage(this, 'add', 'banner')">
+												</label>
+												<button type="button" class="btn btn-xs btn-outline-danger py-1 px-2 d-none" id="addClearBannerBtn" style="font-size: 11px;" onclick="clearSingleImage('add', 'banner')">Remove</button>
+											</div>
+										</div>
+										<div class="banner-preview-slot" id="addBannerPreviewBox"></div>
+									</div>
+
+									<!-- Box 3: Additional Photos (Same Unlimited Multi-Photo Logic) -->
+									<div class="media-upload-box flex-grow-1 d-flex flex-column">
+										<div class="d-flex align-items-center justify-content-between mb-1">
+											<span class="fw-bold small text-dark">
+												More Photos <span class="badge bg-primary ms-1" id="addPhotoCount">0</span>
+											</span>
+											<div class="d-flex gap-1">
+												<label class="btn btn-xs btn-primary py-1 px-2 mb-0" style="cursor: pointer; font-size: 11px;">
+													<i class="ti ti-upload me-1"></i>Add
+													<input type="file" id="addPhotosInput" name="photos" accept="image/*" multiple class="d-none" onchange="handleMultiPhotos(this, 'add')">
+												</label>
+												<button type="button" class="btn btn-xs btn-outline-danger py-1 px-2 d-none" id="addClearPhotosBtn" style="font-size: 11px;" onclick="clearAllPhotos('add')">Clear</button>
+											</div>
+										</div>
+										<div id="addPhotoSlots" class="flex-grow-1 d-flex flex-column"></div>
+									</div>
 								</div>
 							</div>
 						</div>
@@ -604,7 +694,7 @@
 						<span class="vendor-header-icon"><i class="ti ti-edit"></i></span>
 						<div>
 							<h4 class="modal-title">Edit Vendor Company</h4>
-							<p class="modal-sub" id="editModalSubtitle">Update company details, contacts, and photos</p>
+							<p class="modal-sub" id="editModalSubtitle">Update company details, GST info, logo, banner, and photos</p>
 						</div>
 					</div>
 					<button type="button" class="vendor-close-btn" data-bs-dismiss="modal" aria-label="Close">
@@ -615,8 +705,8 @@
 					<input type="hidden" id="editVendorId">
 					<div class="modal-body vendor-modal-body">
 						<div class="row g-3">
-							<!-- Left Column: All Form Fields -->
-							<div class="col-lg-8">
+							<!-- Left Column: Company & GST Details -->
+							<div class="col-lg-7">
 								<div class="row g-2">
 									<div class="col-md-6">
 										<label class="form-label" for="editCompanyName">Company Name <span class="text-danger">*</span></label>
@@ -625,9 +715,9 @@
 									</div>
 
 									<div class="col-md-6">
-										<label class="form-label" for="editClientName">Vendor Name <span class="text-danger">*</span></label>
+										<label class="form-label" for="editClientName">Customer Name <span class="text-danger">*</span></label>
 										<input type="text" id="editClientName" class="form-control" required>
-										<div class="invalid-feedback" id="editClientNameError">Vendor Name is required.</div>
+										<div class="invalid-feedback" id="editClientNameError">Customer Name is required.</div>
 									</div>
 
 									<div class="col-md-6">
@@ -642,12 +732,13 @@
 										<div class="invalid-feedback" id="editEmailIdError">Enter a valid email address.</div>
 									</div>
 
-									<div class="col-md-8">
-										<label class="form-label" for="editWebsiteUrl">Website URL <span class="text-muted fw-normal">(Optional)</span></label>
-										<input type="text" id="editWebsiteUrl" class="form-control" placeholder="https://www.example.com">
+									<div class="col-md-6">
+										<label class="form-label" for="editGstNo">GST No <span class="text-muted fw-normal">(Optional)</span></label>
+										<input type="text" id="editGstNo" class="form-control text-uppercase" placeholder="e.g. 27AABCU9603R1ZM" maxlength="15">
+										<div class="invalid-feedback" id="editGstNoError">Enter a valid 15-character GST No (e.g. 27AABCU9603R1ZM).</div>
 									</div>
 
-									<div class="col-md-4">
+									<div class="col-md-6">
 										<label class="form-label" for="editVendorStatus">Status <span class="text-danger">*</span></label>
 										<select id="editVendorStatus" class="form-select" required>
 											<option value="Active">Active</option>
@@ -656,29 +747,73 @@
 									</div>
 
 									<div class="col-12">
+										<label class="form-label" for="editWebsiteUrl">Website URL <span class="text-muted fw-normal">(Optional)</span></label>
+										<input type="text" id="editWebsiteUrl" class="form-control" placeholder="https://www.example.com">
+									</div>
+
+									<div class="col-12">
 										<label class="form-label" for="editAddress">Address <span class="text-muted fw-normal">(Optional)</span></label>
-										<textarea id="editAddress" class="form-control" rows="2"></textarea>
+										<textarea id="editAddress" class="form-control" rows="3"></textarea>
 									</div>
 								</div>
 							</div>
 
-							<!-- Right Column: Compact Multi-Photo Uploader -->
-							<div class="col-lg-4">
-								<div class="vendor-photo-panel">
-									<div class="d-flex align-items-center justify-content-between mb-2">
-										<span class="fw-bold small text-dark">
-											Photos <span class="badge bg-primary ms-1" id="editPhotoCount">0</span>
-										</span>
-										<div class="d-flex gap-1">
-											<label class="btn btn-xs btn-primary py-1 px-2 mb-0" style="cursor: pointer; font-size: 11px;">
-												<i class="ti ti-upload me-1"></i>Add
-												<input type="file" id="editPhotosInput" accept="image/*" multiple class="d-none" onchange="handleMultiPhotos(this, 'edit')">
-											</label>
-											<button type="button" class="btn btn-xs btn-outline-danger py-1 px-2 d-none" id="editClearPhotosBtn" style="font-size: 11px;" onclick="clearAllPhotos('edit')">Clear</button>
+							<!-- Right Column: Logo, Banner & Additional Photos -->
+							<div class="col-lg-5">
+								<div class="vendor-photo-panel gap-2">
+									<div id="editPhotoWarning" class="alert alert-warning py-1 px-2 small d-none mb-0"></div>
+
+									<!-- Box 1: Logo Image -->
+									<div class="media-upload-box">
+										<div class="d-flex align-items-center justify-content-between mb-1">
+											<span class="fw-bold small text-dark">Logo Image <span class="text-muted fw-normal">(Optional)</span></span>
+											<div class="d-flex gap-1">
+												<label class="btn btn-xs btn-primary py-1 px-2 mb-0" style="cursor: pointer; font-size: 11px;">
+													<i class="ti ti-upload me-1"></i>Upload
+													<input type="file" id="editLogoInput" accept="image/*" class="d-none" onchange="handleSingleImage(this, 'edit', 'logo')">
+												</label>
+												<button type="button" class="btn btn-xs btn-outline-danger py-1 px-2 d-none" id="editClearLogoBtn" style="font-size: 11px;" onclick="clearSingleImage('edit', 'logo')">Remove</button>
+											</div>
+										</div>
+										<div class="d-flex align-items-center gap-2">
+											<div class="logo-preview-slot" id="editLogoPreviewBox"></div>
+											<div class="small text-muted" style="font-size: 11px; line-height: 1.35;">
+												Standard logo size (<strong>300&times;300 px</strong>). Oversized images auto-adjust proportionally.
+											</div>
 										</div>
 									</div>
-									<div id="editPhotoWarning" class="alert alert-warning py-1 px-2 small d-none mb-2"></div>
-									<div id="editPhotoSlots" class="flex-grow-1 d-flex flex-column"></div>
+
+									<!-- Box 2: Banner Image -->
+									<div class="media-upload-box">
+										<div class="d-flex align-items-center justify-content-between mb-1">
+											<span class="fw-bold small text-dark">Banner Image <span class="text-muted fw-normal">(Optional)</span></span>
+											<div class="d-flex gap-1">
+												<label class="btn btn-xs btn-primary py-1 px-2 mb-0" style="cursor: pointer; font-size: 11px;">
+													<i class="ti ti-upload me-1"></i>Upload
+													<input type="file" id="editBannerInput" accept="image/*" class="d-none" onchange="handleSingleImage(this, 'edit', 'banner')">
+												</label>
+												<button type="button" class="btn btn-xs btn-outline-danger py-1 px-2 d-none" id="editClearBannerBtn" style="font-size: 11px;" onclick="clearSingleImage('edit', 'banner')">Remove</button>
+											</div>
+										</div>
+										<div class="banner-preview-slot" id="editBannerPreviewBox"></div>
+									</div>
+
+									<!-- Box 3: Additional Photos -->
+									<div class="media-upload-box flex-grow-1 d-flex flex-column">
+										<div class="d-flex align-items-center justify-content-between mb-1">
+											<span class="fw-bold small text-dark">
+												More Photos <span class="badge bg-primary ms-1" id="editPhotoCount">0</span>
+											</span>
+											<div class="d-flex gap-1">
+												<label class="btn btn-xs btn-primary py-1 px-2 mb-0" style="cursor: pointer; font-size: 11px;">
+													<i class="ti ti-upload me-1"></i>Add
+													<input type="file" id="editPhotosInput" accept="image/*" multiple class="d-none" onchange="handleMultiPhotos(this, 'edit')">
+												</label>
+												<button type="button" class="btn btn-xs btn-outline-danger py-1 px-2 d-none" id="editClearPhotosBtn" style="font-size: 11px;" onclick="clearAllPhotos('edit')">Clear</button>
+											</div>
+										</div>
+										<div id="editPhotoSlots" class="flex-grow-1 d-flex flex-column"></div>
+									</div>
 								</div>
 							</div>
 						</div>
