@@ -16,12 +16,12 @@
 <style>
 	/* Compact One-Screen Corporate Modals */
 	.zp-modal-dialog {
-		max-width: 940px;
+		max-width: 980px;
 	}
 	.zp-modal-content {
 		border: none;
 		border-radius: 16px;
-		overflow: hidden;
+		overflow: visible;
 		box-shadow: 0 24px 50px rgba(15, 23, 42, 0.2);
 	}
 	.zp-modal-header {
@@ -29,6 +29,7 @@
 		color: #ffffff;
 		padding: 14px 22px;
 		border-bottom: none;
+		border-radius: 16px 16px 0 0;
 	}
 	.zp-modal-header .modal-title {
 		color: #ffffff;
@@ -95,9 +96,139 @@
 		background: #f8fafc;
 		border-top: 1px solid #e2e8f0;
 		padding: 12px 22px;
+		border-radius: 0 0 16px 16px;
 	}
 
-	/* Right-Side Photo Panel (fits modal height cleanly) */
+	/* Searchable Select Dropdown (Zero External Dependencies) */
+	.zp-ss-wrapper {
+		position: relative;
+		width: 100%;
+	}
+	.zp-ss-trigger {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		background: #ffffff;
+		border: 1px solid #cbd5e1;
+		border-radius: 8px;
+		padding: 7px 11px;
+		font-size: 0.86rem;
+		color: #0f172a;
+		text-align: left;
+		cursor: pointer;
+		line-height: 1.5;
+		transition: border-color 0.15s ease, box-shadow 0.15s ease;
+	}
+	.zp-ss-trigger:hover:not(:disabled) {
+		border-color: #94a3b8;
+	}
+	.zp-ss-trigger:focus {
+		outline: none;
+		border-color: #4338ca;
+		box-shadow: 0 0 0 0.2rem rgba(67, 56, 202, 0.15);
+	}
+	.zp-ss-trigger:disabled {
+		background: #f1f5f9;
+		color: #94a3b8;
+		cursor: not-allowed;
+	}
+	.zp-ss-trigger .zp-ss-text {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.zp-ss-trigger .zp-ss-placeholder {
+		color: #64748b;
+	}
+	.zp-ss-wrapper.is-valid .zp-ss-trigger {
+		border-color: #198754;
+	}
+	.zp-ss-wrapper.is-invalid .zp-ss-trigger {
+		border-color: #dc3545;
+	}
+	.zp-ss-wrapper.is-invalid + .invalid-feedback {
+		display: block;
+	}
+	.zp-ss-menu {
+		position: absolute;
+		top: calc(100% + 4px);
+		left: 0;
+		right: 0;
+		z-index: 1080;
+		background: #ffffff;
+		border: 1px solid #cbd5e1;
+		border-radius: 10px;
+		box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+		display: none;
+		overflow: hidden;
+	}
+	.zp-ss-wrapper.open .zp-ss-menu {
+		display: block;
+	}
+	.zp-ss-search-box {
+		padding: 7px;
+		border-bottom: 1px solid #e2e8f0;
+		background: #f8fafc;
+	}
+	.zp-ss-search-input {
+		width: 100%;
+		font-size: 0.82rem;
+		padding: 5px 9px 5px 28px;
+		border: 1px solid #cbd5e1;
+		border-radius: 7px;
+		background: #ffffff;
+		outline: none;
+	}
+	.zp-ss-search-input:focus {
+		border-color: #4338ca;
+	}
+	.zp-ss-search-wrap {
+		position: relative;
+	}
+	.zp-ss-search-icon {
+		position: absolute;
+		left: 9px;
+		top: 50%;
+		transform: translateY(-50%);
+		font-size: 13px;
+		color: #64748b;
+		pointer-events: none;
+	}
+	.zp-ss-options {
+		max-height: 205px;
+		overflow-y: auto;
+		padding: 4px 0;
+		margin: 0;
+		list-style: none;
+	}
+	.zp-ss-option {
+		padding: 7px 12px;
+		font-size: 0.84rem;
+		color: #1e293b;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.zp-ss-option:hover {
+		background: #eef2ff;
+		color: #3730a3;
+	}
+	.zp-ss-option.selected {
+		background: #4338ca;
+		color: #ffffff;
+		font-weight: 600;
+	}
+	.zp-ss-empty {
+		padding: 10px 12px;
+		font-size: 0.8rem;
+		color: #94a3b8;
+		text-align: center;
+	}
+
+	/* Right-Side Photo Panel */
 	.zp-photo-panel {
 		background: #f8fafc;
 		border: 1px solid #e2e8f0;
@@ -202,6 +333,18 @@
 		color: #4338ca;
 		border: 1px solid #c7d2fe;
 	}
+	.zp-type-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 11px;
+		font-weight: 600;
+		padding: 2px 8px;
+		border-radius: 6px;
+		background: #fef3c7;
+		color: #92400e;
+		border: 1px solid #fde68a;
+	}
 
 	/* Table Thumbnails & Styled Action Buttons */
 	.thumb-stack {
@@ -265,6 +408,7 @@
 		color: #ffffff;
 		padding: 18px 22px;
 		position: relative;
+		border-radius: 16px 16px 0 0;
 	}
 	.zp-detail-avatar {
 		width: 56px;
@@ -331,20 +475,20 @@
 			<div class="add-item d-flex">
 				<div class="page-title">
 					<h4 class="fw-bold">ZP Management</h4>
-					<h6>Manage Zilla Parishad details, locations, roles, and portal access</h6>
+					<h6>Manage Zilla Parishad details, posts, Maharashtra locations, roles, and portal access</h6>
 				</div>
 			</div>
 			<ul class="table-top-head">
 				<li>
-					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export PDF" onclick="alert('PDF export will connect to /api/v1/reports/export')">
-						<img src="/assets/img/icons/pdf.svg" alt="PDF">
-					</a>
-				</li>
-				<li>
-					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export Excel" onclick="alert('Excel export will connect to /api/v1/reports/export')">
-						<img src="/assets/img/icons/excel.svg" alt="Excel">
-					</a>
-				</li>
+	<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export PDF" onclick="exportZps('pdf')">
+		<img src="/assets/img/icons/pdf.svg" alt="PDF">
+	</a>
+</li>
+<li>
+	<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export Excel" onclick="exportZps('excel')">
+		<img src="/assets/img/icons/excel.svg" alt="Excel">
+	</a>
+</li>
 				<li>
 					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh" onclick="resetZpFilters()">
 						<i class="ti ti-refresh"></i>
@@ -444,14 +588,18 @@
 						<span class="input-group-text bg-white border-end-0">
 							<i class="ti ti-search fs-14 text-muted"></i>
 						</span>
-						<input type="text" id="zpSearchInput" class="form-control border-start-0" placeholder="Search ZP, pin code, taluka, city, district...">
+						<input type="text" id="zpSearchInput" class="form-control border-start-0" placeholder="Search ZP, post type, pin, taluka, city, district...">
 					</div>
 				</div>
 
 				<div class="d-flex my-xl-auto right-content align-items-center flex-wrap gap-2">
-					<select id="roleFilter" class="form-select form-select-sm" style="width: 165px;">
+					<select id="typeFilter" class="form-select form-select-sm" style="width: 175px;">
+	<option value="ALL">All Types</option>
+</select>
+
+					<select id="roleFilter" class="form-select form-select-sm" style="width: 155px;">
 						<option value="ALL">All Roles</option>
-						<option value="ZP Super Admin">ZP Super Admin</option>
+						
 						<option value="ZP Admin">ZP Admin</option>
 						<option value="Department Officer">Department Officer</option>
 						<option value="Field Coordinator">Field Coordinator</option>
@@ -462,13 +610,13 @@
 						<option value="ALL">All Districts</option>
 					</select>
 
-					<select id="statusFilter" class="form-select form-select-sm" style="width: 135px;">
+					<select id="statusFilter" class="form-select form-select-sm" style="width: 125px;">
 						<option value="ALL">All Status</option>
 						<option value="Active">Active</option>
 						<option value="Inactive">Inactive</option>
 					</select>
 
-					<select id="sortFilter" class="form-select form-select-sm" style="width: 165px;">
+					<select id="sortFilter" class="form-select form-select-sm" style="width: 160px;">
 						<option value="RECENT">Sort: Recently Added</option>
 						<option value="ASC">Sort: Name (A - Z)</option>
 						<option value="DESC">Sort: Name (Z - A)</option>
@@ -487,6 +635,7 @@
 									</div>
 								</th>
 								<th>ZP Name &amp; Pin Code</th>
+							<th>Type</th>
 								<th>Taluka &amp; City</th>
 								<th>District &amp; State</th>
 								<th>Role &amp; Portal Access</th>
@@ -501,6 +650,14 @@
 				</div>
 			</div>
 		</div>
+		
+		<!-- Pagination Footer (10 Records Per Page) -->
+			<div class="card-footer bg-white border-top d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3" id="zpPaginationBar">
+				<div class="small text-muted" id="zpPaginationInfo">Showing 0 entries</div>
+				<nav aria-label="ZP list pages">
+					<ul class="pagination pagination-sm mb-0" id="zpPaginationControls"></ul>
+				</nav>
+			</div>
 		<!-- /ZP List Card -->
 
 	</div>
@@ -516,7 +673,7 @@
 						<span class="zp-header-icon"><i class="ti ti-building-bank"></i></span>
 						<div>
 							<h4 class="modal-title">Add Zilla Parishad (ZP)</h4>
-							<p class="modal-sub">Enter ZP details, location, role, and optional photos</p>
+							<p class="modal-sub">Enter ZP details, post type, Maharashtra location, role, and optional photos</p>
 						</div>
 					</div>
 					<button type="button" class="zp-close-btn" data-bs-dismiss="modal" aria-label="Close">
@@ -529,7 +686,7 @@
 							<!-- Left Column: All Form Fields -->
 							<div class="col-lg-8">
 								<div class="row g-2">
-									<!-- ZP Name & Pin Code -->
+									<!-- Row 1: ZP Name & Pin Code -->
 									<div class="col-md-8">
 										<label class="form-label" for="addZpName">ZP Name <span class="text-danger">*</span></label>
 										<input type="text" id="addZpName" name="zpName" class="form-control" placeholder="e.g. Pune Zilla Parishad" required>
@@ -538,42 +695,55 @@
 
 									<div class="col-md-4">
 										<label class="form-label" for="addPinCode">ZP Pin Code <span class="text-danger">*</span></label>
-										<input type="text" id="addPinCode" name="pinCode" class="form-control" placeholder="e.g. 411001" maxlength="6" inputmode="numeric" required>
-										<div class="invalid-feedback" id="addPinCodeError">Enter a valid 6-digit Pin Code.</div>
+										<input type="text" id="addPinCode" name="pinCode" class="form-control" placeholder="Auto or type 6-digit PIN" maxlength="6" inputmode="numeric" required>
+										<div class="invalid-feedback" id="addPinCodeError">Enter a valid 6-digit Maharashtra Pin Code.</div>
+										<small id="addPinStatus" class="d-block mt-1" style="font-size: 11px;"></small>
 									</div>
 
-									<!-- State & District -->
-									<div class="col-md-6">
+									<!-- Row 2: State (Fixed: Maharashtra), Searchable District & Searchable Taluka -->
+									<div class="col-md-4">
 										<label class="form-label" for="addState">State <span class="text-danger">*</span></label>
-										<input type="text" id="addState" name="state" class="form-control" placeholder="e.g. Maharashtra" required>
-										<div class="invalid-feedback" id="addStateError">State is required.</div>
+										<input type="text" id="addState" name="state" class="form-control bg-light fw-medium" value="Maharashtra" readonly required>
+										<div class="invalid-feedback" id="addStateError">State must be Maharashtra.</div>
 									</div>
 
-									<div class="col-md-6">
+									<div class="col-md-4">
 										<label class="form-label" for="addDistrict">District <span class="text-danger">*</span></label>
-										<input type="text" id="addDistrict" name="district" class="form-control" placeholder="e.g. Pune" required>
-										<div class="invalid-feedback" id="addDistrictError">District is required.</div>
+										<select id="addDistrict" name="district" class="form-select" required>
+											<option value="">Select Maharashtra District</option>
+										</select>
+										<div class="invalid-feedback" id="addDistrictError">Select a Maharashtra District.</div>
 									</div>
 
-									<!-- Taluka & City -->
-									<div class="col-md-6">
+									<div class="col-md-4">
 										<label class="form-label" for="addTaluka">Taluka <span class="text-danger">*</span></label>
-										<input type="text" id="addTaluka" name="taluka" class="form-control" placeholder="e.g. Haveli" required>
-										<div class="invalid-feedback" id="addTalukaError">Taluka is required.</div>
+										<select id="addTaluka" name="taluka" class="form-select" required disabled>
+											<option value="">Select District First</option>
+										</select>
+										<div class="invalid-feedback" id="addTalukaError">Select a Taluka.</div>
 									</div>
 
-									<div class="col-md-6">
+									<!-- Row 3: City, Type (ZP High Post / Designation), Role -->
+									<div class="col-md-4">
 										<label class="form-label" for="addCity">City <span class="text-danger">*</span></label>
-										<input type="text" id="addCity" name="city" class="form-control" placeholder="e.g. Pune" required>
+										<input type="text" id="addCity" name="city" class="form-control" list="addCitySuggestions" placeholder="Auto-filled or type city" required>
+										<datalist id="addCitySuggestions"></datalist>
 										<div class="invalid-feedback" id="addCityError">City is required.</div>
 									</div>
 
-									<!-- Role, Status & Contact No (3-Column Single Row) -->
+									<div class="col-md-4">
+	<label class="form-label" for="addZpType">Type <span class="text-danger">*</span></label>
+	<select id="addZpType" name="zpType" class="form-select" required>
+		<option value="">Select Type (ZP, PMC, PCMC, Govt...)</option>
+	</select>
+	<div class="invalid-feedback" id="addZpTypeError">Select a Type.</div>
+</div>
+
 									<div class="col-md-4">
 										<label class="form-label" for="addZpRole">Role <span class="text-danger">*</span></label>
 										<select id="addZpRole" name="role" class="form-select" required>
 											<option value="">Select Role</option>
-											<option value="ZP Super Admin">ZP Super Admin</option>
+											
 											<option value="ZP Admin">ZP Admin</option>
 											<option value="Department Officer">Department Officer</option>
 											<option value="Field Coordinator">Field Coordinator</option>
@@ -582,7 +752,8 @@
 										<div class="invalid-feedback" id="addZpRoleError">Select a role.</div>
 									</div>
 
-									<div class="col-md-4">
+									<!-- Row 4: Status & Contact No -->
+									<div class="col-md-6">
 										<label class="form-label" for="addZpStatus">Status <span class="text-danger">*</span></label>
 										<select id="addZpStatus" name="status" class="form-select" required>
 											<option value="Active" selected>Active</option>
@@ -590,7 +761,7 @@
 										</select>
 									</div>
 
-									<div class="col-md-4">
+									<div class="col-md-6">
 										<label class="form-label" for="addContactNo">Contact No <span class="text-muted fw-normal">(Optional)</span></label>
 										<input type="tel" id="addContactNo" name="contactNo" class="form-control" placeholder="9876543210" maxlength="15">
 										<div class="invalid-feedback" id="addContactNoError">Valid 10-digit mobile required.</div>
@@ -642,7 +813,7 @@
 	</div>
 	<!-- /Add ZP Modal -->
 
-	<!-- Edit ZP Modal (Matching Attractive One-Screen Split Layout) -->
+	<!-- Edit ZP Modal -->
 	<div class="modal fade" id="edit_zp" tabindex="-1" aria-hidden="true">
 		<div class="modal-dialog modal-dialog-centered zp-modal-dialog">
 			<div class="modal-content zp-modal-content">
@@ -651,7 +822,7 @@
 						<span class="zp-header-icon"><i class="ti ti-edit"></i></span>
 						<div>
 							<h4 class="modal-title">Edit Zilla Parishad (ZP)</h4>
-							<p class="modal-sub" id="editModalSubtitle">Update ZP profile, location, role, and photos</p>
+							<p class="modal-sub" id="editModalSubtitle">Update ZP profile, post type, location, role, and photos</p>
 						</div>
 					</div>
 					<button type="button" class="zp-close-btn" data-bs-dismiss="modal" aria-label="Close">
@@ -674,38 +845,52 @@
 									<div class="col-md-4">
 										<label class="form-label" for="editPinCode">ZP Pin Code <span class="text-danger">*</span></label>
 										<input type="text" id="editPinCode" class="form-control" maxlength="6" inputmode="numeric" required>
-										<div class="invalid-feedback" id="editPinCodeError">Enter a valid 6-digit Pin Code.</div>
+										<div class="invalid-feedback" id="editPinCodeError">Enter a valid 6-digit Maharashtra Pin Code.</div>
+										<small id="editPinStatus" class="d-block mt-1" style="font-size: 11px;"></small>
 									</div>
 
-									<div class="col-md-6">
+									<div class="col-md-4">
 										<label class="form-label" for="editState">State <span class="text-danger">*</span></label>
-										<input type="text" id="editState" class="form-control" required>
-										<div class="invalid-feedback" id="editStateError">State is required.</div>
+										<input type="text" id="editState" class="form-control bg-light fw-medium" value="Maharashtra" readonly required>
+										<div class="invalid-feedback" id="editStateError">State must be Maharashtra.</div>
 									</div>
 
-									<div class="col-md-6">
+									<div class="col-md-4">
 										<label class="form-label" for="editDistrict">District <span class="text-danger">*</span></label>
-										<input type="text" id="editDistrict" class="form-control" required>
-										<div class="invalid-feedback" id="editDistrictError">District is required.</div>
+										<select id="editDistrict" class="form-select" required>
+											<option value="">Select Maharashtra District</option>
+										</select>
+										<div class="invalid-feedback" id="editDistrictError">Select a Maharashtra District.</div>
 									</div>
 
-									<div class="col-md-6">
+									<div class="col-md-4">
 										<label class="form-label" for="editTaluka">Taluka <span class="text-danger">*</span></label>
-										<input type="text" id="editTaluka" class="form-control" required>
-										<div class="invalid-feedback" id="editTalukaError">Taluka is required.</div>
+										<select id="editTaluka" class="form-select" required disabled>
+											<option value="">Select District First</option>
+										</select>
+										<div class="invalid-feedback" id="editTalukaError">Select a Taluka.</div>
 									</div>
 
-									<div class="col-md-6">
+									<div class="col-md-4">
 										<label class="form-label" for="editCity">City <span class="text-danger">*</span></label>
-										<input type="text" id="editCity" class="form-control" required>
+										<input type="text" id="editCity" class="form-control" list="editCitySuggestions" required>
+										<datalist id="editCitySuggestions"></datalist>
 										<div class="invalid-feedback" id="editCityError">City is required.</div>
 									</div>
+
+									<div class="col-md-4">
+	<label class="form-label" for="editZpType">Type <span class="text-danger">*</span></label>
+	<select id="editZpType" name="zpType" class="form-select" required>
+		<option value="">Select Type (ZP, PMC, PCMC, Govt...)</option>
+	</select>
+	<div class="invalid-feedback" id="editZpTypeError">Select a Type.</div>
+</div>
 
 									<div class="col-md-4">
 										<label class="form-label" for="editZpRole">Role <span class="text-danger">*</span></label>
 										<select id="editZpRole" name="role" class="form-select" required>
 											<option value="">Select Role</option>
-											<option value="ZP Super Admin">ZP Super Admin</option>
+											
 											<option value="ZP Admin">ZP Admin</option>
 											<option value="Department Officer">Department Officer</option>
 											<option value="Field Coordinator">Field Coordinator</option>
@@ -714,7 +899,7 @@
 										<div class="invalid-feedback" id="editZpRoleError">Select a role.</div>
 									</div>
 
-									<div class="col-md-4">
+									<div class="col-md-6">
 										<label class="form-label" for="editZpStatus">Status <span class="text-danger">*</span></label>
 										<select id="editZpStatus" class="form-select" required>
 											<option value="Active">Active</option>
@@ -722,7 +907,7 @@
 										</select>
 									</div>
 
-									<div class="col-md-4">
+									<div class="col-md-6">
 										<label class="form-label" for="editContactNo">Contact No <span class="text-muted fw-normal">(Optional)</span></label>
 										<input type="tel" id="editContactNo" class="form-control" placeholder="9876543210" maxlength="15">
 										<div class="invalid-feedback" id="editContactNoError">Valid 10-digit mobile required.</div>
@@ -805,7 +990,8 @@
 	</div>
 	<!-- /Delete ZP Modal -->
 
-	<!-- Page Script -->
+	<!-- Page Scripts (single include) -->
+	<script src="/js/superadmin/maharashtra-locations.js" defer></script>
 	<script src="/js/superadmin/zp-management.js" defer></script>
 
 <%-- 4. Footer --%>
