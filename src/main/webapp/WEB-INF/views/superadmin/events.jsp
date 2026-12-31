@@ -1,23 +1,15 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 
-<%-- 1. Header --%>
 <jsp:include page="/WEB-INF/views/fragments/header.jsp">
-	<jsp:param name="pageTitle" value="Event Management" />
+	<jsp:param name="pageTitle" value="Event Details" />
 </jsp:include>
-
-<%-- 2. Top Bar --%>
 <jsp:include page="/WEB-INF/views/fragments/topbar.jsp" />
-
-<%-- 3. Left Sidebar --%>
 <jsp:include page="/WEB-INF/views/fragments/sidebar-superadmin.jsp">
 	<jsp:param name="activeMenu" value="events" />
 </jsp:include>
 
 <style>
-	/* Corporate One-Screen Modals (Matches Users, Vendors & ZP Theme) */
-	.evt-modal-dialog {
-		max-width: 720px;
-	}
+	.evt-modal-dialog { max-width: 720px; }
 	.evt-modal-content {
 		border: none;
 		border-radius: 16px;
@@ -30,17 +22,8 @@
 		padding: 14px 22px;
 		border-bottom: none;
 	}
-	.evt-modal-header .modal-title {
-		color: #ffffff;
-		font-size: 1.05rem;
-		font-weight: 700;
-		margin: 0;
-	}
-	.evt-modal-header .modal-sub {
-		font-size: 0.76rem;
-		color: #cbd5e1;
-		margin: 2px 0 0;
-	}
+	.evt-modal-header .modal-title { color: #ffffff; font-size: 1.05rem; font-weight: 700; margin: 0; }
+	.evt-modal-header .modal-sub { font-size: 0.76rem; color: #cbd5e1; margin: 2px 0 0; }
 	.evt-header-icon {
 		width: 38px;
 		height: 38px;
@@ -65,42 +48,14 @@
 		align-items: center;
 		justify-content: center;
 		cursor: pointer;
-		transition: background 0.2s ease;
 	}
-	.evt-close-btn:hover {
-		background: rgba(255, 255, 255, 0.25);
-	}
-	.evt-modal-body {
-		padding: 18px 22px 14px;
-		background: #ffffff;
-	}
-	.evt-modal-body .form-label {
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: #334155;
-		margin-bottom: 4px;
-	}
+	.evt-close-btn:hover { background: rgba(255, 255, 255, 0.25); }
+	.evt-modal-body { padding: 18px 22px 14px; background: #ffffff; }
+	.evt-modal-body .form-label { font-size: 0.78rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
 	.evt-modal-body .form-control,
-	.evt-modal-body .form-select {
-		font-size: 0.86rem;
-		padding: 8px 11px;
-		border-radius: 8px;
-		border-color: #cbd5e1;
-	}
-	.evt-modal-body input[type="tel"] {
-		padding-left: 11px !important;
-	}
-	.evt-modal-body .invalid-feedback {
-		font-size: 0.72rem;
-		margin-top: 2px;
-	}
-	.evt-modal-footer {
-		background: #f8fafc;
-		border-top: 1px solid #e2e8f0;
-		padding: 12px 22px;
-	}
+	.evt-modal-body .form-select { font-size: 0.86rem; padding: 8px 11px; border-radius: 8px; border-color: #cbd5e1; }
+	.evt-modal-footer { background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 12px 22px; }
 
-	/* Table Icon Badge & Action Buttons */
 	.evt-icon-badge {
 		width: 38px;
 		height: 38px;
@@ -123,6 +78,49 @@
 		padding: 1px 6px;
 		display: inline-block;
 	}
+
+	/* Inline Active / Inactive Toggle */
+	.evt-status-toggle {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		cursor: pointer;
+		user-select: none;
+		margin: 0;
+	}
+	.evt-status-toggle input[type="checkbox"] {
+		position: absolute;
+		opacity: 0;
+		width: 0;
+		height: 0;
+		pointer-events: none;
+	}
+	.evt-toggle-slider {
+		position: relative;
+		width: 38px;
+		height: 21px;
+		background: #cbd5e1;
+		border-radius: 999px;
+		transition: background-color 0.2s ease;
+		flex-shrink: 0;
+		display: inline-block;
+	}
+	.evt-toggle-slider::after {
+		content: "";
+		position: absolute;
+		top: 3px;
+		left: 3px;
+		width: 15px;
+		height: 15px;
+		border-radius: 50%;
+		background: #ffffff;
+		box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+		transition: transform 0.2s ease;
+	}
+	.evt-status-toggle input[type="checkbox"]:checked + .evt-toggle-slider { background: #10b981; }
+	.evt-status-toggle input[type="checkbox"]:checked + .evt-toggle-slider::after { transform: translateX(17px); }
+
 	.action-btn {
 		width: 32px;
 		height: 32px;
@@ -134,102 +132,28 @@
 		transition: all 0.18s ease;
 		text-decoration: none;
 	}
-	.action-btn-view {
-		background: #eef2ff;
-		color: #4338ca;
-		border: 1px solid #c7d2fe;
-	}
-	.action-btn-view:hover {
-		background: #4338ca;
-		color: #ffffff;
-	}
-	.action-btn-edit {
-		background: #eff6ff;
-		color: #1d4ed8;
-		border: 1px solid #bfdbfe;
-	}
-	.action-btn-edit:hover {
-		background: #1d4ed8;
-		color: #ffffff;
-	}
-	.action-btn-delete {
-		background: #fef2f2;
-		color: #dc2626;
-		border: 1px solid #fecaca;
-	}
-	.action-btn-delete:hover {
-		background: #dc2626;
-		color: #ffffff;
-	}
+	.action-btn-view { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+	.action-btn-view:hover { background: #4338ca; color: #ffffff; }
+	.action-btn-edit { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+	.action-btn-edit:hover { background: #1d4ed8; color: #ffffff; }
+	.action-btn-delete { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+	.action-btn-delete:hover { background: #dc2626; color: #ffffff; }
 
-	/* Executive Event Detail Modal */
-	.evt-detail-hero {
-		background: linear-gradient(135deg, #0b1f3a 0%, #1e3a8a 58%, #4338ca 100%);
+	.evt-toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 1090; }
+	.evt-toast-pill {
+		background: #0f172a;
 		color: #ffffff;
-		padding: 18px 22px;
-	}
-	.evt-detail-avatar {
-		width: 52px;
-		height: 52px;
-		border-radius: 14px;
-		background: rgba(255, 255, 255, 0.16);
-		border: 1.5px solid rgba(255, 255, 255, 0.3);
-		color: #ffffff;
-		font-size: 24px;
+		padding: 10px 16px;
+		border-radius: 10px;
+		font-size: 0.83rem;
+		font-weight: 500;
+		box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
 		display: inline-flex;
 		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-	}
-	.detail-info-tile {
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
-		border-radius: 10px;
-		padding: 10px 12px;
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		height: 100%;
-	}
-	.detail-tile-icon {
-		width: 34px;
-		height: 34px;
-		border-radius: 8px;
-		background: #eef2ff;
-		color: #4338ca;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 16px;
-		flex-shrink: 0;
-	}
-	.detail-tile-label {
-		font-size: 0.7rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: #64748b;
-		display: block;
-		line-height: 1.1;
-		margin-bottom: 2px;
-	}
-	.detail-tile-val {
-		font-size: 0.86rem;
-		font-weight: 700;
-		color: #0f172a;
-		display: block;
-		word-break: break-word;
-	}
-	.evt-desc-box {
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
-		border-left: 3px solid #4338ca;
-		border-radius: 10px;
-		padding: 10px 14px;
+		gap: 8px;
 	}
 </style>
 
-<!-- Page Wrapper (closed in footer.jsp) -->
 <div class="page-wrapper">
 	<div class="content">
 
@@ -237,34 +161,34 @@
 		<div class="page-header">
 			<div class="add-item d-flex">
 				<div class="page-title">
-					<h4 class="fw-bold">Event Management</h4>
-					<h6>Create and manage master events linked to projects and cities</h6>
+					<h4 class="fw-bold">Event Details</h4>
+					<h6>Manage all events — click View to configure Districts, Authorities, Projects &amp; Routes</h6>
 				</div>
 			</div>
 			<ul class="table-top-head">
 				<li>
-					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export PDF" onclick="exportEvents('pdf')">
+					<a href="javascript:void(0);" data-bs-toggle="tooltip" title="Export PDF" onclick="exportEvents('pdf')">
 						<img src="/assets/img/icons/pdf.svg" alt="PDF">
 					</a>
 				</li>
 				<li>
-					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export Excel" onclick="exportEvents('excel')">
+					<a href="javascript:void(0);" data-bs-toggle="tooltip" title="Export Excel" onclick="exportEvents('excel')">
 						<img src="/assets/img/icons/excel.svg" alt="Excel">
 					</a>
 				</li>
 				<li>
-					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh" onclick="resetEventFilters()">
+					<a href="javascript:void(0);" data-bs-toggle="tooltip" title="Refresh" onclick="resetEventFilters()">
 						<i class="ti ti-refresh"></i>
 					</a>
 				</li>
 				<li>
-					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Collapse" id="collapse-header">
+					<a href="javascript:void(0);" data-bs-toggle="tooltip" title="Collapse" id="collapse-header">
 						<i class="ti ti-chevron-up"></i>
 					</a>
 				</li>
 			</ul>
 			<div class="page-btn">
-				<a href="javascript:void(0);" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#add-event">
+				<a href="/superadmin/events/add" class="btn btn-primary">
 					<i class="ti ti-circle-plus me-1"></i>Add Event
 				</a>
 			</div>
@@ -277,9 +201,7 @@
 				<div class="card flex-fill">
 					<div class="card-body d-flex align-items-center justify-content-between">
 						<div class="d-flex align-items-center overflow-hidden">
-							<span class="avatar avatar-lg bg-primary flex-shrink-0">
-								<i class="ti ti-calendar-event fs-16"></i>
-							</span>
+							<span class="avatar avatar-lg bg-primary flex-shrink-0"><i class="ti ti-calendar-event fs-16"></i></span>
 							<div class="ms-2 overflow-hidden">
 								<p class="fs-12 fw-medium mb-1 text-truncate">Total Events</p>
 								<h4 id="statTotalEvents">0</h4>
@@ -293,9 +215,7 @@
 				<div class="card flex-fill">
 					<div class="card-body d-flex align-items-center justify-content-between">
 						<div class="d-flex align-items-center overflow-hidden">
-							<span class="avatar avatar-lg bg-success flex-shrink-0">
-								<i class="ti ti-player-play fs-16"></i>
-							</span>
+							<span class="avatar avatar-lg bg-success flex-shrink-0"><i class="ti ti-player-play fs-16"></i></span>
 							<div class="ms-2 overflow-hidden">
 								<p class="fs-12 fw-medium mb-1 text-truncate">Active / Ongoing</p>
 								<h4 id="statActiveEvents">0</h4>
@@ -309,9 +229,7 @@
 				<div class="card flex-fill">
 					<div class="card-body d-flex align-items-center justify-content-between">
 						<div class="d-flex align-items-center overflow-hidden">
-							<span class="avatar avatar-lg bg-skyblue flex-shrink-0">
-								<i class="ti ti-calendar-clock fs-16"></i>
-							</span>
+							<span class="avatar avatar-lg bg-skyblue flex-shrink-0"><i class="ti ti-calendar-clock fs-16"></i></span>
 							<div class="ms-2 overflow-hidden">
 								<p class="fs-12 fw-medium mb-1 text-truncate">Upcoming Events</p>
 								<h4 id="statUpcomingEvents">0</h4>
@@ -325,9 +243,7 @@
 				<div class="card flex-fill">
 					<div class="card-body d-flex align-items-center justify-content-between">
 						<div class="d-flex align-items-center overflow-hidden">
-							<span class="avatar avatar-lg bg-secondary flex-shrink-0">
-								<i class="ti ti-circle-check fs-16"></i>
-							</span>
+							<span class="avatar avatar-lg bg-secondary flex-shrink-0"><i class="ti ti-circle-check fs-16"></i></span>
 							<div class="ms-2 overflow-hidden">
 								<p class="fs-12 fw-medium mb-1 text-truncate">Completed</p>
 								<h4 id="statCompletedEvents">0</h4>
@@ -344,9 +260,7 @@
 			<div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
 				<div class="search-set">
 					<div class="input-group">
-						<span class="input-group-text bg-white border-end-0">
-							<i class="ti ti-search fs-14 text-muted"></i>
-						</span>
+						<span class="input-group-text bg-white border-end-0"><i class="ti ti-search fs-14 text-muted"></i></span>
 						<input type="text" id="eventSearchInput" class="form-control border-start-0" placeholder="Search event, code, coordinator...">
 					</div>
 				</div>
@@ -355,6 +269,7 @@
 					<select id="statusFilter" class="form-select form-select-sm" style="width: 145px;">
 						<option value="ALL">All Status</option>
 						<option value="Active">Active</option>
+						<option value="Inactive">Inactive</option>
 						<option value="Upcoming">Upcoming</option>
 						<option value="Completed">Completed</option>
 						<option value="Cancelled">Cancelled</option>
@@ -381,7 +296,7 @@
 								<th>Event Name &amp; Code</th>
 								<th>Coordinator</th>
 								<th>Status</th>
-								<th class="no-sort text-end">Actions</th>
+								<th class="no-sort text-end" style="width: 215px;">Actions</th>
 							</tr>
 						</thead>
 						<tbody id="eventsTableBody"></tbody>
@@ -389,7 +304,6 @@
 				</div>
 			</div>
 
-			<!-- Pagination Footer (10 Records Per Page) -->
 			<div class="card-footer bg-white border-top d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3" id="eventPaginationBar">
 				<div class="small text-muted" id="eventPaginationInfo">Showing 0 entries</div>
 				<nav aria-label="Event list pages">
@@ -397,84 +311,11 @@
 				</nav>
 			</div>
 		</div>
-		<!-- /Events List Card -->
 
 	</div>
-
-	<!-- ==================== MODALS ==================== -->
-
-	<!-- Add Event Modal -->
-	<div class="modal fade" id="add-event" tabindex="-1" aria-hidden="true">
-		<div class="modal-dialog modal-dialog-centered evt-modal-dialog">
-			<div class="modal-content evt-modal-content">
-				<div class="modal-header evt-modal-header">
-					<div class="d-flex align-items-center gap-3">
-						<span class="evt-header-icon"><i class="ti ti-calendar-plus"></i></span>
-						<div>
-							<h4 class="modal-title">Add New Event</h4>
-							<p class="modal-sub">Register a master event to organize projects and cities</p>
-						</div>
-					</div>
-					<button type="button" class="evt-close-btn" data-bs-dismiss="modal" aria-label="Close">
-						<i class="ti ti-x"></i>
-					</button>
-				</div>
-				<form id="addEventForm" novalidate>
-					<div class="modal-body evt-modal-body">
-						<div class="row g-3">
-							<div class="col-md-8">
-								<label class="form-label" for="addEventName">Event Name <span class="text-danger">*</span></label>
-								<input type="text" id="addEventName" class="form-control" placeholder="e.g. Annual Sanitation Drive 2027" required>
-								<div class="invalid-feedback" id="addEventNameError">Event Name is required.</div>
-							</div>
-
-							<div class="col-md-4">
-								<label class="form-label" for="addEventCode">Event Code <span class="text-danger">*</span></label>
-								<input type="text" id="addEventCode" class="form-control text-uppercase" placeholder="EVT-2027-001" required>
-								<div class="invalid-feedback" id="addEventCodeError">Event Code is required.</div>
-							</div>
-
-							<div class="col-md-4">
-								<label class="form-label" for="addEventStatus">Status <span class="text-danger">*</span></label>
-								<select id="addEventStatus" class="form-select" required>
-									<option value="Upcoming" selected>Upcoming</option>
-									<option value="Active">Active</option>
-									<option value="Completed">Completed</option>
-									<option value="Cancelled">Cancelled</option>
-								</select>
-							</div>
-
-							<div class="col-md-4">
-								<label class="form-label" for="addCoordinator">Event Coordinator <span class="text-muted fw-normal">(Optional)</span></label>
-								<input type="text" id="addCoordinator" class="form-control" placeholder="e.g. Rajesh Kulkarni">
-							</div>
-
-							<div class="col-md-4">
-								<label class="form-label" for="addContactNo">Coordinator Contact No <span class="text-muted fw-normal">(Optional)</span></label>
-								<input type="tel" id="addContactNo" class="form-control" placeholder="9876543210" maxlength="15">
-								<div class="invalid-feedback" id="addContactNoError">Enter a valid 10-digit mobile number.</div>
-							</div>
-
-							<div class="col-12">
-								<label class="form-label" for="addDescription">Description / Notes <span class="text-muted fw-normal">(Optional)</span></label>
-								<textarea id="addDescription" class="form-control" rows="2" placeholder="Brief summary of event scope, expected coverage, or instructions..."></textarea>
-							</div>
-						</div>
-					</div>
-					<div class="modal-footer evt-modal-footer">
-						<button type="button" class="btn btn-light border px-3 me-2" data-bs-dismiss="modal">Cancel</button>
-						<button type="submit" class="btn btn-primary px-4">
-							<i class="ti ti-check me-1"></i>Save Event
-						</button>
-					</div>
-				</form>
-			</div>
-		</div>
-	</div>
-	<!-- /Add Event Modal -->
 
 	<!-- Edit Event Modal -->
-	<div class="modal fade" id="edit-event" tabindex="-1" aria-hidden="true">
+	<div class="modal" id="edit-event" tabindex="-1" aria-hidden="true">
 		<div class="modal-dialog modal-dialog-centered evt-modal-dialog">
 			<div class="modal-content evt-modal-content">
 				<div class="modal-header evt-modal-header">
@@ -485,9 +326,7 @@
 							<p class="modal-sub" id="editEventSubtitle">Update event details, coordinator, and status</p>
 						</div>
 					</div>
-					<button type="button" class="evt-close-btn" data-bs-dismiss="modal" aria-label="Close">
-						<i class="ti ti-x"></i>
-					</button>
+					<button type="button" class="evt-close-btn" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
 				</div>
 				<form id="editEventForm" novalidate>
 					<input type="hidden" id="editEventId">
@@ -510,6 +349,7 @@
 								<select id="editEventStatus" class="form-select" required>
 									<option value="Upcoming">Upcoming</option>
 									<option value="Active">Active</option>
+									<option value="Inactive">Inactive</option>
 									<option value="Completed">Completed</option>
 									<option value="Cancelled">Cancelled</option>
 								</select>
@@ -534,34 +374,15 @@
 					</div>
 					<div class="modal-footer evt-modal-footer">
 						<button type="button" class="btn btn-light border px-3 me-2" data-bs-dismiss="modal">Cancel</button>
-						<button type="submit" class="btn btn-primary px-4">
-							<i class="ti ti-device-floppy me-1"></i>Update Event
-						</button>
+						<button type="submit" class="btn btn-primary px-4"><i class="ti ti-device-floppy me-1"></i>Update Event</button>
 					</div>
 				</form>
 			</div>
 		</div>
 	</div>
-	<!-- /Edit Event Modal -->
-
-	<!-- View Event Modal -->
-	<div class="modal fade" id="view-event" tabindex="-1" aria-hidden="true">
-		<div class="modal-dialog modal-dialog-centered evt-modal-dialog">
-			<div class="modal-content evt-modal-content">
-				<div id="viewEventBody"></div>
-				<div class="modal-footer evt-modal-footer d-flex justify-content-between">
-					<button type="button" class="btn btn-light border px-3" data-bs-dismiss="modal">Close</button>
-					<button type="button" id="detailToEditEventBtn" class="btn btn-primary px-4">
-						<i class="ti ti-edit me-1"></i>Edit Event
-					</button>
-				</div>
-			</div>
-		</div>
-	</div>
-	<!-- /View Event Modal -->
 
 	<!-- Delete Event Modal -->
-	<div class="modal fade" id="delete-modal" tabindex="-1" aria-hidden="true">
+	<div class="modal" id="delete-modal" tabindex="-1" aria-hidden="true">
 		<div class="modal-dialog modal-dialog-centered modal-sm">
 			<div class="modal-content evt-modal-content">
 				<div class="modal-body text-center p-4">
@@ -578,9 +399,15 @@
 			</div>
 		</div>
 	</div>
-	<!-- /Delete Event Modal -->
 
-	<script src="/js/superadmin/event-management.js" defer></script>
+	<!-- Toast Feedback -->
+	<div class="evt-toast-wrap d-none" id="evtToastWrap">
+		<div class="evt-toast-pill">
+			<i class="ti ti-circle-check text-success fs-16"></i>
+			<span id="evtToastMsg">Updated</span>
+		</div>
+	</div>
 
-<%-- 4. Footer --%>
+	<script src="/js/superadmin/event-management.js?v=2" defer></script>
+
 <jsp:include page="/WEB-INF/views/fragments/footer.jsp" />

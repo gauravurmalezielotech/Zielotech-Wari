@@ -295,5 +295,23 @@ public class PageController {
     public String clientAreaReport() {
         return "client/area-report";
     }
+    
+    @GetMapping("/client/upload-photos")
+    public String uploadPhotos() {
+        return "client/upload-photos";
+    }
+
+    
+    
+    @GetMapping("/superadmin/events/add")
+    public String addEventPage() {
+        return "superadmin/add-event";
+    }
+
+    @GetMapping("/superadmin/events/view")
+    public String viewEventWorkspacePage() {
+        return "superadmin/event-view";
+    }
+
 
 }

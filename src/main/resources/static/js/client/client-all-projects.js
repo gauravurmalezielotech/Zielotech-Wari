@@ -17,6 +17,7 @@
 
 	var activeSitesModalProject = null;
 	var activeCitiesModalProject = null;
+	var sitesOpenedFromCities = false;
 	var lastFiltered = [];
 	var toastTimer = null;
 
@@ -29,6 +30,10 @@
 	function esc(str) {
 		return String(str === undefined || str === null ? '' : str)
 			.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+	}
+
+	function escJs(str) {
+		return esc(str).replace(/'/g, "\\'");
 	}
 
 	function readList(key, fallback) {
@@ -54,6 +59,13 @@
 		wrap.classList.remove('d-none');
 		clearTimeout(toastTimer);
 		toastTimer = setTimeout(function () { wrap.classList.add('d-none'); }, 2600);
+	}
+
+	function getInitials(name) {
+		var parts = String(name || 'NA').trim().split(/\s+/).filter(Boolean);
+		if (!parts.length) return 'NA';
+		if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+		return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 	}
 
 	function normalizeStatus(status) {
@@ -153,7 +165,7 @@
 		document.getElementById('apActive').textContent = projects.filter(function (p) { return normalizeStatus(p.status) === 'Active'; }).length;
 		document.getElementById('apCities').textContent = totalCitiesCount;
 		document.getElementById('apSites').textContent = sites.length;
-		document.getElementById('apUnitsSub').textContent = '(' + totalUnits.toLocaleString('en-IN') + ' qty)';
+		document.getElementById('apUnitsSub').textContent = totalUnits.toLocaleString('en-IN') + ' qty';
 	}
 
 	function renderToggleSwitch(isActive, handlerCall) {
@@ -167,7 +179,7 @@
 	function renderTableView(pageItems, startIdx) {
 		if (!pageItems.length) {
 			document.getElementById('apTableBody').innerHTML =
-				'<tr><td colspan="7" class="text-center py-5 text-muted">'
+				'<tr><td colspan="6" class="text-center py-5 text-muted">'
 				+ '<i class="ti ti-folders-off fs-28 d-block mb-2 opacity-50"></i>'
 				+ '<div class="fw-medium">No projects found</div>'
 				+ '<small>Try adjusting your search or status filter.</small>'
@@ -181,16 +193,23 @@
 			var pSites = getSitesForProject(p);
 			var pCities = getCitiesForProject(p);
 
+			var supHtml = p.supervisorName
+				? '<div class="d-flex align-items-center gap-2">'
+					+ '<span class="ap-sup-avatar">' + esc(getInitials(p.supervisorName)) + '</span>'
+					+ '<div><div class="fw-bold text-dark small">' + esc(p.supervisorName) + '</div>'
+					+ '<small class="text-muted"><i class="ti ti-phone me-1"></i>' + esc(p.supervisorContact || '-') + '</small></div>'
+					+ '</div>'
+				: '<span class="text-muted small">Not assigned</span>';
+
 			return '<tr>'
-				+ '<td class="fw-bold text-dark">' + serial + '</td>'
+				+ '<td class="fw-bold text-muted">' + serial + '</td>'
 				+ '<td><div class="d-flex align-items-center gap-2">'
 				+ '<span class="ap-prj-badge"><i class="ti ti-briefcase"></i></span>'
-				+ '<div><div class="fw-semibold text-dark">' + esc(p.projectName) + '</div>'
+				+ '<div><div class="fw-bold text-dark small">' + esc(p.projectName) + '</div>'
 				+ (p.projectCode ? '<span class="ap-code-tag">' + esc(p.projectCode) + '</span>' : '') + '</div>'
 				+ '</div></td>'
-				+ '<td class="fw-medium text-dark">' + esc(p.supervisorName || 'Not assigned') + '</td>'
-				+ '<td class="text-dark">' + esc(p.supervisorContact || '-') + '</td>'
-				+ '<td class="small text-muted">' + esc(p.createdAt || '-') + '</td>'
+				+ '<td>' + supHtml + '</td>'
+				+ '<td class="small text-muted fw-medium">' + esc(p.createdAt || '-') + '</td>'
 				+ '<td>' + renderToggleSwitch(isActive, 'toggleAllProjectStatus(' + p.id + ', this.checked)') + '</td>'
 				+ '<td><div class="d-inline-flex align-items-center gap-2">'
 				+ '<button type="button" class="btn-view-sites" onclick="openViewSitesModal(' + p.id + ')">'
@@ -294,25 +313,73 @@
 		}
 	}
 
-	// ==================== VIEW SITES MODAL ====================
+	// ==================== VIEW SITES MODAL (SUPPORTS CITY DRILL-DOWN) ====================
+
+	function populateSitesModalCityDropdown(project, selectedCity) {
+		var citySelect = document.getElementById('vsCityFilter');
+		var seen = {};
+		var names = [];
+
+		getCitiesForProject(project).forEach(function (c) {
+			var n = (c.cityName || c.name || '').trim();
+			if (n && !seen[n.toLowerCase()]) {
+				seen[n.toLowerCase()] = true;
+				names.push(n);
+			}
+		});
+		getSitesForProject(project).forEach(function (s) {
+			var n = (s.cityName || '').trim();
+			if (n && !seen[n.toLowerCase()]) {
+				seen[n.toLowerCase()] = true;
+				names.push(n);
+			}
+		});
+		if (selectedCity && selectedCity !== 'ALL' && !seen[selectedCity.toLowerCase()]) {
+			names.unshift(selectedCity);
+		}
+		names.sort();
+
+		citySelect.innerHTML = '<option value="ALL">All Cities</option>' + names.map(function (n) {
+			return '<option value="' + esc(n) + '">' + esc(n) + '</option>';
+		}).join('');
+
+		if (selectedCity && selectedCity !== 'ALL') {
+			var exact = names.find(function (n) { return n.toLowerCase() === selectedCity.toLowerCase(); });
+			citySelect.value = exact || 'ALL';
+		} else {
+			citySelect.value = 'ALL';
+		}
+	}
 
 	function renderViewSitesModalBody() {
 		if (!activeSitesModalProject) return;
 		var p = activeSitesModalProject;
 		var q = document.getElementById('vsSearchInput').value.trim().toLowerCase();
+		var cityFilter = document.getElementById('vsCityFilter').value || 'ALL';
 		var statusFilter = document.getElementById('vsStatusFilter').value;
+
 		var allProjSites = getSitesForProject(p);
+		var cityScopedSites = cityFilter === 'ALL'
+			? allProjSites
+			: allProjSites.filter(function (s) {
+				return (s.cityName || '').trim().toLowerCase() === cityFilter.trim().toLowerCase();
+			});
 
-		var totalQty = allProjSites.reduce(function (sum, s) { return sum + getSiteQty(s); }, 0);
-		var activeCount = allProjSites.filter(function (s) { return normalizeStatus(s.status) === 'Active'; }).length;
+		var totalQty = cityScopedSites.reduce(function (sum, s) { return sum + getSiteQty(s); }, 0);
+		var activeCount = cityScopedSites.filter(function (s) { return normalizeStatus(s.status) === 'Active'; }).length;
 
-		document.getElementById('vsModalTitle').textContent = p.projectName + ' — Sites List';
-		document.getElementById('vsModalSub').textContent = (p.projectCode || '') + (p.eventName ? ' • ' + p.eventName : '');
-		document.getElementById('vsTotalSites').textContent = allProjSites.length;
+		document.getElementById('vsModalTitle').textContent = cityFilter === 'ALL'
+			? (p.projectName + ' — Sites List')
+			: (p.projectName + ' — ' + cityFilter + ' Sites');
+		document.getElementById('vsModalSub').textContent =
+			(cityFilter !== 'ALL' ? ('City: ' + cityFilter + ' • ') : '')
+			+ (p.projectCode || '')
+			+ (p.eventName ? ' • ' + p.eventName : '');
+		document.getElementById('vsTotalSites').textContent = cityScopedSites.length;
 		document.getElementById('vsTotalQty').textContent = totalQty.toLocaleString('en-IN');
 		document.getElementById('vsActiveSites').textContent = activeCount;
 
-		var filtered = allProjSites.filter(function (s) {
+		var filtered = cityScopedSites.filter(function (s) {
 			var effStatus = normalizeStatus(s.status);
 			var matchQ = (s.siteName || '').toLowerCase().includes(q)
 				|| (s.cityName || '').toLowerCase().includes(q)
@@ -323,10 +390,13 @@
 
 		var tbody = document.getElementById('vsTableBody');
 		if (!filtered.length) {
+			var emptyMsg = cityFilter !== 'ALL'
+				? ('No sites registered under <strong>' + esc(cityFilter) + '</strong> yet.')
+				: 'No sites found for this project.';
 			tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5 text-muted">'
 				+ '<i class="ti ti-map-pin-off fs-28 d-block mb-2 opacity-50"></i>'
-				+ '<div class="fw-medium">No sites found for this project</div>'
-				+ '<small>Try clearing the search or status filter.</small>'
+				+ '<div class="fw-medium mb-2">' + emptyMsg + '</div>'
+				+ '<a href="/client/sites" class="btn btn-view-sites btn-sm"><i class="ti ti-plus fs-14"></i><span>Add Site Details</span></a>'
 				+ '</td></tr>';
 			return;
 		}
@@ -338,10 +408,10 @@
 				: '<span class="text-muted small">Not added</span>';
 
 			return '<tr>'
-				+ '<td class="fw-semibold text-muted">' + (idx + 1) + '</td>'
+				+ '<td class="fw-bold text-muted">' + (idx + 1) + '</td>'
 				+ '<td><div class="d-flex align-items-center gap-2">'
 				+ '<span class="ap-row-icon-site"><i class="ti ti-building-community"></i></span>'
-				+ '<div><div class="fw-semibold text-dark">' + esc(s.siteName) + '</div>'
+				+ '<div><div class="fw-bold text-dark small">' + esc(s.siteName) + '</div>'
 				+ (s.createdAt ? '<small class="text-muted">' + esc(s.createdAt) + '</small>' : '') + '</div>'
 				+ '</div></td>'
 				+ '<td><span class="ap-city-chip"><i class="ti ti-map-pin"></i>' + esc(s.cityName || '-') + '</span></td>'
@@ -352,14 +422,30 @@
 		}).join('');
 	}
 
-	window.openViewSitesModal = function (projectId) {
+	window.openViewSitesModal = function (projectId, cityName, fromCities) {
 		var p = projects.find(function (x) { return String(x.id) === String(projectId); });
 		if (!p) return;
 		activeSitesModalProject = p;
+		sitesOpenedFromCities = Boolean(fromCities);
+
 		document.getElementById('vsSearchInput').value = '';
 		document.getElementById('vsStatusFilter').value = 'ALL';
+		populateSitesModalCityDropdown(p, cityName || 'ALL');
+
+		var backBtn = document.getElementById('vsBackToCitiesBtn');
+		backBtn.classList.toggle('d-none', !sitesOpenedFromCities);
+		backBtn.classList.toggle('d-inline-flex', sitesOpenedFromCities);
+
 		renderViewSitesModalBody();
-		new bootstrap.Modal(document.getElementById('viewSitesModal')).show();
+		bootstrap.Modal.getOrCreateInstance(document.getElementById('viewSitesModal')).show();
+	};
+
+	window.openCitySitesFromModal = function (projectId, cityName) {
+		var citiesInst = bootstrap.Modal.getInstance(document.getElementById('viewCitiesModal'));
+		if (citiesInst) {
+			citiesInst.hide();
+		}
+		window.openViewSitesModal(projectId, cityName, true);
 	};
 
 	window.toggleModalSiteStatus = function (siteId, isChecked) {
@@ -392,7 +478,7 @@
 		var activeCount = allProjCities.filter(function (c) { return normalizeStatus(c.status) === 'Active'; }).length;
 
 		document.getElementById('vcModalTitle').textContent = p.projectName + ' — Cities List';
-		document.getElementById('vcModalSub').textContent = (p.projectCode || '') + (p.eventName ? ' • ' + p.eventName : '');
+		document.getElementById('vcModalSub').textContent = (p.projectCode || '') + (p.eventName ? ' • ' + p.eventName : '') + ' • Click Sites pill to view site details';
 		document.getElementById('vcTotalCities').textContent = allProjCities.length;
 		document.getElementById('vcActiveCities').textContent = activeCount;
 		document.getElementById('vcLinkedSites').textContent = allProjSites.length;
@@ -426,15 +512,23 @@
 				return (s.cityName || '').trim().toLowerCase() === cityName.trim().toLowerCase();
 			}).length;
 
+			var drillBtnClass = 'ap-sites-drill-btn' + (citySitesCount === 0 ? ' is-empty' : '');
+
 			return '<tr>'
-				+ '<td class="fw-semibold text-muted">' + (idx + 1) + '</td>'
+				+ '<td class="fw-bold text-muted">' + (idx + 1) + '</td>'
 				+ '<td><div class="d-flex align-items-center gap-2">'
 				+ '<span class="ap-row-icon-city"><i class="ti ti-map-pin"></i></span>'
-				+ '<div class="fw-semibold text-dark">' + esc(cityName) + '</div>'
+				+ '<a href="javascript:void(0);" class="fw-bold text-dark small" onclick="openCitySitesFromModal(' + p.id + ', \'' + escJs(cityName) + '\')" title="View sites in ' + esc(cityName) + '">' + esc(cityName) + '</a>'
 				+ '</div></td>'
-				+ '<td class="fw-medium text-dark">' + esc((c.taluka || p.taluka || '-') + ', ' + (c.district || p.district || '-')) + '</td>'
-				+ '<td class="text-muted">' + esc(c.state || p.state || '-') + '</td>'
-				+ '<td><span class="ap-qty-pill"><i class="ti ti-building-community"></i>' + citySitesCount + (citySitesCount === 1 ? ' Site' : ' Sites') + '</span></td>'
+				+ '<td class="fw-semibold text-dark small">' + esc((c.taluka || p.taluka || '-') + ', ' + (c.district || p.district || '-')) + '</td>'
+				+ '<td class="text-muted small">' + esc(c.state || p.state || '-') + '</td>'
+				+ '<td>'
+				+ '<button type="button" class="' + drillBtnClass + '" onclick="openCitySitesFromModal(' + p.id + ', \'' + escJs(cityName) + '\')" title="Click to view site details for ' + esc(cityName) + '">'
+				+ '<i class="ti ti-building-community"></i>'
+				+ '<span>' + citySitesCount + (citySitesCount === 1 ? ' Site' : ' Sites') + '</span>'
+				+ '<i class="ti ti-chevron-right fs-13"></i>'
+				+ '</button>'
+				+ '</td>'
 				+ '<td>' + renderToggleSwitch(isActive, 'toggleModalCityStatus(' + c.id + ', \'' + source + '\', this.checked)') + '</td>'
 				+ '</tr>';
 		}).join('');
@@ -447,7 +541,7 @@
 		document.getElementById('vcSearchInput').value = '';
 		document.getElementById('vcStatusFilter').value = 'ALL';
 		renderViewCitiesModalBody();
-		new bootstrap.Modal(document.getElementById('viewCitiesModal')).show();
+		bootstrap.Modal.getOrCreateInstance(document.getElementById('viewCitiesModal')).show();
 	};
 
 	window.toggleModalCityStatus = function (cityId, source, isChecked) {
@@ -550,17 +644,34 @@
 		});
 
 		document.getElementById('vsSearchInput').addEventListener('input', renderViewSitesModalBody);
+		document.getElementById('vsCityFilter').addEventListener('change', renderViewSitesModalBody);
 		document.getElementById('vsStatusFilter').addEventListener('change', renderViewSitesModalBody);
 		document.getElementById('vcSearchInput').addEventListener('input', renderViewCitiesModalBody);
 		document.getElementById('vcStatusFilter').addEventListener('change', renderViewCitiesModalBody);
 
+		// Instant Back to Cities handoff (no fade flash)
+		document.getElementById('vsBackToCitiesBtn').addEventListener('click', function () {
+			var projId = activeSitesModalProject ? activeSitesModalProject.id : null;
+			var sitesInst = bootstrap.Modal.getInstance(document.getElementById('viewSitesModal'));
+			if (sitesInst) {
+				sitesInst.hide();
+			}
+			if (projId !== null) {
+				window.openViewCitiesModal(projId);
+			}
+		});
+
 		document.getElementById('vsExportBtn').addEventListener('click', function () {
 			if (!activeSitesModalProject) return;
-			var list = getSitesForProject(activeSitesModalProject);
+			var cityFilter = document.getElementById('vsCityFilter').value || 'ALL';
+			var list = getSitesForProject(activeSitesModalProject).filter(function (s) {
+				return cityFilter === 'ALL' || (s.cityName || '').trim().toLowerCase() === cityFilter.trim().toLowerCase();
+			});
 			var rows = list.map(function (s, i) {
 				return [i + 1, activeSitesModalProject.projectName, s.siteName, s.cityName || '-', getSiteQty(s), s.mapUrl || '-', normalizeStatus(s.status)];
 			});
-			exportCsv((activeSitesModalProject.projectCode || 'project') + '-sites.csv', ['S.No', 'Project', 'Site Name', 'City', 'Total Qty', 'Location Map', 'Status'], rows);
+			var suffix = cityFilter === 'ALL' ? 'sites' : (cityFilter.toLowerCase().replace(/\s+/g, '-') + '-sites');
+			exportCsv((activeSitesModalProject.projectCode || 'project') + '-' + suffix + '.csv', ['S.No', 'Project', 'Site Name', 'City', 'Total Qty', 'Location Map', 'Status'], rows);
 			showToast('Exported sites CSV');
 		});
 

@@ -78,6 +78,14 @@
 								</li>
 							</ul>
 						</li>
+						
+						<li class="${param.activeMenu == 'upload-photos' ? 'active' : ''}">
+	<a href="/client/upload-photos">
+		<i class="ti ti-camera-up fs-16 me-2"></i>
+		<span>Upload Photos</span>
+	</a>
+</li>
+						
 
 						<li class="${param.activeMenu == 'all-projects' ? 'active' : ''}">
 							<a href="/client/all-projects">

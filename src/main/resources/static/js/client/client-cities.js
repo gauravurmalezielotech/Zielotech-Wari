@@ -8,11 +8,10 @@
 	var activeVendor = null;
 	var vendorProjects = [];
 	var clientCities = [];
-	var pendingDeleteCityId = null;
 	var isManualCityMode = false;
 	var toastTimer = null;
 
-	var DEFAULT_SUPERADMIN_CITIES = [
+	var DEFAULT_MASTER_CITIES = [
 		{ id: 1, projectId: 1, projectName: 'Bhima Koregaon Core Zone Sanitation', cityName: 'Koregaon Bhima', state: 'Maharashtra', district: 'Pune', taluka: 'Shirur', status: 'Active' },
 		{ id: 2, projectId: 2, projectName: 'Alandi Palkhi Route Units',           cityName: 'Alandi',         state: 'Maharashtra', district: 'Pune', taluka: 'Khed',   status: 'Active' },
 		{ id: 3, projectId: 3, projectName: 'Haveli Block School & Office Audit',  cityName: 'Wagholi',        state: 'Maharashtra', district: 'Pune', taluka: 'Haveli', status: 'Inactive' }
@@ -48,7 +47,7 @@
 			+ ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
 	}
 
-	function formatSuperadminDateTime(date) {
+	function formatDisplayDateTime(date) {
 		var d = date || new Date();
 		var datePart = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 		var timePart = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
@@ -83,31 +82,31 @@
 		});
 	}
 
-	function getSuperadminCities() {
+	function getMasterCities() {
 		var stored = readList(SUPERADMIN_CITIES_KEY, null);
-		return (stored && stored.length) ? stored : DEFAULT_SUPERADMIN_CITIES.slice();
+		return (stored && stored.length) ? stored : DEFAULT_MASTER_CITIES.slice();
 	}
 
-	function getSuperadminCitiesForProject(project) {
+	function getMasterCitiesForProject(project) {
 		if (!project) return [];
-		var allSuperCities = getSuperadminCities();
+		var allMasterCities = getMasterCities();
 		var targetId = String(project.id);
 		var targetName = (project.projectName || '').trim().toLowerCase();
 
-		return allSuperCities.filter(function (c) {
+		return allMasterCities.filter(function (c) {
 			var matchId = c.projectId !== undefined && c.projectId !== null && String(c.projectId) === targetId;
 			var matchName = (c.projectName || '').trim().toLowerCase() === targetName;
 			return matchId || matchName;
 		});
 	}
 
-	function syncCityToSuperadmin(project, cityName, stateVal, districtVal, talukaVal) {
-		var superCities = getSuperadminCities();
+	function syncCityToMasterList(project, cityName, stateVal, districtVal, talukaVal) {
+		var masterCities = getMasterCities();
 		var targetId = String(project.id);
 		var targetProjName = (project.projectName || '').trim().toLowerCase();
 		var lowerCity = cityName.trim().toLowerCase();
 
-		var exists = superCities.some(function (c) {
+		var exists = masterCities.some(function (c) {
 			var matchProj = (c.projectId !== undefined && c.projectId !== null && String(c.projectId) === targetId)
 				|| (c.projectName || '').trim().toLowerCase() === targetProjName;
 			var matchCity = (c.cityName || c.name || '').trim().toLowerCase() === lowerCity;
@@ -116,8 +115,8 @@
 
 		if (exists) return false;
 
-		var nowDisplay = formatSuperadminDateTime(new Date());
-		superCities.unshift({
+		var nowDisplay = formatDisplayDateTime(new Date());
+		masterCities.unshift({
 			id: Date.now() + 1,
 			projectId: project.id,
 			projectName: project.projectName,
@@ -132,14 +131,14 @@
 			lastUpdatedFields: []
 		});
 
-		writeList(SUPERADMIN_CITIES_KEY, superCities);
+		writeList(SUPERADMIN_CITIES_KEY, masterCities);
 		return true;
 	}
 
 	function getVendorMappedCities() {
 		var co = (activeVendor.companyName || '').trim().toLowerCase();
 		return clientCities.filter(function (c) {
-			return (c.companyName || '').trim().toLowerCase() === co;
+			return !c.companyName || (c.companyName || '').trim().toLowerCase() === co;
 		});
 	}
 
@@ -180,29 +179,23 @@
 		document.getElementById('ccCitySelectErr').classList.add('d-none');
 	}
 
-	function populateProjectDropdowns() {
+	function populateProjectDropdown() {
 		vendorProjects = getProjectsForVendor(activeVendor);
 		var projEl = document.getElementById('ccProject');
-		var filterEl = document.getElementById('ccProjectFilter');
 		var noProjNotice = document.getElementById('ccNoProjectsNotice');
-
 		var prevFormVal = projEl.value;
-		var prevFilterVal = filterEl.value || 'ALL';
 
 		noProjNotice.classList.toggle('d-none', vendorProjects.length > 0);
 
 		var optionsHtml = vendorProjects.map(function (p) {
-			return '<option value="' + p.id + '">' + esc(p.projectName) + ' (' + esc(p.projectCode || '-') + ')</option>';
+			return '<option value="' + p.id + '">' + esc(p.projectName)
+				+ (p.projectCode ? ' (' + esc(p.projectCode) + ')' : '') + '</option>';
 		}).join('');
 
-		projEl.innerHTML = '<option value="">Select Assigned Project</option>' + optionsHtml;
-		filterEl.innerHTML = '<option value="ALL">All Projects</option>' + optionsHtml;
+		projEl.innerHTML = '<option value="">Select Project</option>' + optionsHtml;
 
 		if (prevFormVal && vendorProjects.some(function (p) { return String(p.id) === String(prevFormVal); })) {
 			projEl.value = prevFormVal;
-		}
-		if (prevFilterVal !== 'ALL' && vendorProjects.some(function (p) { return String(p.id) === String(prevFilterVal); })) {
-			filterEl.value = prevFilterVal;
 		}
 	}
 
@@ -229,10 +222,10 @@
 		document.getElementById('ccDistrict').value = p.district || '';
 		document.getElementById('ccTaluka').value = p.taluka || '';
 
-		var assignedCities = getSuperadminCitiesForProject(p);
+		var availableCities = getMasterCitiesForProject(p);
 		toggleBtn.classList.remove('d-none');
 
-		var cityOptions = assignedCities.map(function (c) {
+		var cityOptions = availableCities.map(function (c) {
 			var name = c.cityName || c.name || '';
 			var addedTag = isCityAlreadyAdded(p.id, name) ? ' [Added]' : '';
 			return '<option value="' + esc(name) + '">' + esc(name) + addedTag + '</option>';
@@ -243,7 +236,7 @@
 			+ '<option value="' + MANUAL_OPTION_VALUE + '">+ Enter New City Manually...</option>';
 		citySelect.disabled = false;
 
-		if (!assignedCities.length) {
+		if (!availableCities.length) {
 			noCitiesNotice.classList.remove('d-none');
 			setCityInputMode(true, false);
 		} else {
@@ -258,86 +251,13 @@
 		var p = vendorProjects.find(function (x) { return String(x.id) === String(pid); });
 		if (!p) return;
 
-		var superCity = getSuperadminCitiesForProject(p).find(function (c) {
+		var matchedCity = getMasterCitiesForProject(p).find(function (c) {
 			return ((c.cityName || c.name || '').trim().toLowerCase()) === cityName.trim().toLowerCase();
 		});
 
-		document.getElementById('ccState').value = (superCity && superCity.state) || p.state || '';
-		document.getElementById('ccDistrict').value = (superCity && superCity.district) || p.district || '';
-		document.getElementById('ccTaluka').value = (superCity && superCity.taluka) || p.taluka || '';
-	}
-
-	function updateKpis() {
-		var totalSuperCities = 0;
-		vendorProjects.forEach(function (p) {
-			totalSuperCities += getSuperadminCitiesForProject(p).length;
-		});
-
-		var mapped = getVendorMappedCities();
-		var activeCount = mapped.filter(function (c) { return c.status !== 'Inactive'; }).length;
-		var coveredProjects = new Set(mapped.map(function (c) { return String(c.projectId); })).size;
-
-		document.getElementById('kpiSuperadminCities').textContent = totalSuperCities;
-		document.getElementById('kpiActiveCities').textContent = activeCount;
-		document.getElementById('kpiProjectsCovered').textContent = coveredProjects;
-		document.getElementById('ccCount').textContent = mapped.length;
-	}
-
-	function renderCitiesTable() {
-		updateKpis();
-
-		var q = document.getElementById('ccSearchInput').value.trim().toLowerCase();
-		var projFilter = document.getElementById('ccProjectFilter').value;
-		var statusFilter = document.getElementById('ccStatusFilter').value;
-
-		var filtered = getVendorMappedCities().filter(function (c) {
-			var effStatus = c.status === 'Inactive' ? 'Inactive' : 'Active';
-			var matchQ = (c.cityName || '').toLowerCase().includes(q)
-				|| (c.projectName || '').toLowerCase().includes(q)
-				|| (c.projectCode || '').toLowerCase().includes(q)
-				|| (c.state || '').toLowerCase().includes(q)
-				|| (c.district || '').toLowerCase().includes(q)
-				|| (c.taluka || '').toLowerCase().includes(q);
-			var matchProj = projFilter === 'ALL' || String(c.projectId) === String(projFilter);
-			var matchStatus = statusFilter === 'ALL' || effStatus === statusFilter;
-			return matchQ && matchProj && matchStatus;
-		});
-
-		var tbody = document.getElementById('ccTableBody');
-		if (!filtered.length) {
-			tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5 text-muted">'
-				+ '<i class="ti ti-map-pin-off fs-28 d-block mb-2 opacity-50"></i>'
-				+ '<div class="fw-medium">No mapped cities found</div>'
-				+ '<small>Select a project and pick or manually enter a city above to add it.</small>'
-				+ '</td></tr>';
-			return;
-		}
-
-		tbody.innerHTML = filtered.map(function (c, i) {
-			var isActive = c.status !== 'Inactive';
-			var toggleHtml = '<label class="cc-status-toggle" title="Toggle Active / Inactive">'
-				+ '<input type="checkbox" ' + (isActive ? 'checked' : '') + ' onchange="toggleClientCityStatus(' + c.id + ', this.checked)">'
-				+ '<span class="cc-toggle-slider"></span>'
-				+ '<span class="cc-toggle-label ' + (isActive ? 'is-active' : 'is-inactive') + '">' + (isActive ? 'Active' : 'Inactive') + '</span>'
-				+ '</label>';
-
-			return '<tr>'
-				+ '<td class="text-muted fw-semibold">' + (i + 1) + '</td>'
-				+ '<td><div class="d-flex align-items-center gap-2">'
-				+ '<span class="cc-city-badge"><i class="ti ti-map-pin"></i></span>'
-				+ '<a href="javascript:void(0);" class="fw-semibold text-dark" onclick="openViewCity(' + c.id + ')">' + esc(c.cityName) + '</a>'
-				+ '</div></td>'
-				+ '<td><div class="fw-medium text-dark small">' + esc(c.projectName || '-') + '</div>'
-				+ (c.projectCode ? '<span class="cc-code-tag">' + esc(c.projectCode) + '</span>' : '') + '</td>'
-				+ '<td><div class="fw-medium small text-dark">' + esc(c.taluka || '-') + ', ' + esc(c.district || '-') + '</div>'
-				+ '<small class="text-muted">' + esc(c.state || '-') + '</small></td>'
-				+ '<td>' + toggleHtml + '</td>'
-				+ '<td class="text-end"><div class="d-inline-flex align-items-center gap-1">'
-				+ '<a href="javascript:void(0);" class="action-btn action-btn-view" title="View Details" onclick="openViewCity(' + c.id + ')"><i class="ti ti-eye"></i></a>'
-				+ '<a href="javascript:void(0);" class="action-btn action-btn-delete" title="Remove City" onclick="openDeleteCity(' + c.id + ')"><i class="ti ti-trash"></i></a>'
-				+ '</div></td>'
-				+ '</tr>';
-		}).join('');
+		document.getElementById('ccState').value = (matchedCity && matchedCity.state) || p.state || '';
+		document.getElementById('ccDistrict').value = (matchedCity && matchedCity.district) || p.district || '';
+		document.getElementById('ccTaluka').value = (matchedCity && matchedCity.taluka) || p.taluka || '';
 	}
 
 	function clearValidation() {
@@ -355,69 +275,16 @@
 		clearValidation();
 	}
 
-	window.toggleClientCityStatus = function (id, isChecked) {
-		var target = clientCities.find(function (x) { return String(x.id) === String(id); });
-		if (!target) return;
-		var nextStatus = isChecked ? 'Active' : 'Inactive';
-		target.status = nextStatus;
-		writeList(CLIENT_CITIES_KEY, clientCities);
-		renderCitiesTable();
-		showToast(target.cityName + ' marked as ' + nextStatus);
-	};
-
-	window.openViewCity = function (id) {
-		var c = clientCities.find(function (x) { return String(x.id) === String(id); });
-		if (!c) return;
-		var isActive = c.status !== 'Inactive';
-		var heroBadgeClass = isActive ? 'bg-success' : 'bg-danger';
-		var statusPill = isActive
-			? '<span class="badge badge-success">Active</span>'
-			: '<span class="badge badge-danger">Inactive</span>';
-
-		document.getElementById('viewClientCityBody').innerHTML =
-			'<div class="cc-card-header-grad d-flex align-items-center justify-content-between gap-3">'
-			+ '<div class="d-flex align-items-center gap-3">'
-			+ '<span class="cc-header-icon"><i class="ti ti-map-pin"></i></span>'
-			+ '<div><h5 class="text-white fw-bold mb-0">' + esc(c.cityName) + '</h5>'
-			+ '<p class="mb-0" style="font-size: 0.75rem; color: #cbd5e1;">' + esc(c.projectName || '-') + '</p></div>'
-			+ '</div>'
-			+ '<div class="d-flex align-items-center gap-2">'
-			+ '<span class="badge ' + heroBadgeClass + ' px-3 py-2 rounded-pill">' + (isActive ? 'Active' : 'Inactive') + '</span>'
-			+ '<button type="button" class="cc-modal-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>'
-			+ '</div></div>'
-			+ '<div class="p-4"><div class="row g-2">'
-			+ '<div class="col-12"><div class="cc-detail-tile"><span class="cc-detail-icon"><i class="ti ti-briefcase"></i></span><div><span class="cc-detail-label">Project Name</span><span class="cc-detail-val">' + esc(c.projectName || '-') + (c.projectCode ? ' (' + esc(c.projectCode) + ')' : '') + '</span></div></div></div>'
-			+ '<div class="col-4"><div class="cc-detail-tile"><span class="cc-detail-icon"><i class="ti ti-flag"></i></span><div><span class="cc-detail-label">State</span><span class="cc-detail-val">' + esc(c.state || '-') + '</span></div></div></div>'
-			+ '<div class="col-4"><div class="cc-detail-tile"><span class="cc-detail-icon"><i class="ti ti-map-2"></i></span><div><span class="cc-detail-label">District</span><span class="cc-detail-val">' + esc(c.district || '-') + '</span></div></div></div>'
-			+ '<div class="col-4"><div class="cc-detail-tile"><span class="cc-detail-icon"><i class="ti ti-compass"></i></span><div><span class="cc-detail-label">Taluka</span><span class="cc-detail-val">' + esc(c.taluka || '-') + '</span></div></div></div>'
-			+ '<div class="col-6"><div class="cc-detail-tile"><span class="cc-detail-icon"><i class="ti ti-calendar-plus"></i></span><div><span class="cc-detail-label">Mapped On</span><span class="cc-detail-val">' + esc(c.createdAt || '-') + '</span></div></div></div>'
-			+ '<div class="col-6"><div class="cc-detail-tile"><span class="cc-detail-icon"><i class="ti ti-activity"></i></span><div><span class="cc-detail-label">Status</span><span class="cc-detail-val">' + statusPill + '</span></div></div></div>'
-			+ '</div></div>';
-
-		bootstrap.Modal.getOrCreateInstance(document.getElementById('viewClientCityModal')).show();
-	};
-
-	window.openDeleteCity = function (id) {
-		var c = clientCities.find(function (x) { return String(x.id) === String(id); });
-		if (!c) return;
-		pendingDeleteCityId = id;
-		document.getElementById('deleteCityLabel').textContent = c.cityName;
-		bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteClientCityModal')).show();
-	};
-
 	document.addEventListener('DOMContentLoaded', function () {
-		['viewClientCityModal', 'deleteClientCityModal', 'ccToastWrap'].forEach(function (id) {
-			var el = document.getElementById(id);
-			if (el) document.body.appendChild(el);
-		});
+		var toastEl = document.getElementById('ccToastWrap');
+		if (toastEl) document.body.appendChild(toastEl);
 
 		activeVendor = getActiveVendor();
-		document.getElementById('ccVendorLabel').textContent = activeVendor.companyName;
+		document.getElementById('ccVendorLabel').textContent = activeVendor.companyName || 'your organization';
 
 		clientCities = readList(CLIENT_CITIES_KEY, []);
-		populateProjectDropdowns();
+		populateProjectDropdown();
 		handleProjectSelection();
-		renderCitiesTable();
 
 		document.getElementById('ccProject').addEventListener('change', function () {
 			clearValidation();
@@ -445,29 +312,12 @@
 		});
 
 		document.getElementById('ccResetBtn').addEventListener('click', resetCityForm);
-		document.getElementById('ccSearchInput').addEventListener('input', renderCitiesTable);
-		document.getElementById('ccProjectFilter').addEventListener('change', renderCitiesTable);
-		document.getElementById('ccStatusFilter').addEventListener('change', renderCitiesTable);
 
 		window.addEventListener('storage', function (e) {
 			if (e.key === PROJECTS_KEY || e.key === SUPERADMIN_CITIES_KEY || e.key === CLIENT_CITIES_KEY) {
 				clientCities = readList(CLIENT_CITIES_KEY, []);
-				populateProjectDropdowns();
+				populateProjectDropdown();
 				handleProjectSelection();
-				renderCitiesTable();
-			}
-		});
-
-		document.getElementById('confirmDeleteCityBtn').addEventListener('click', function () {
-			if (pendingDeleteCityId !== null) {
-				clientCities = clientCities.filter(function (x) { return String(x.id) !== String(pendingDeleteCityId); });
-				pendingDeleteCityId = null;
-				writeList(CLIENT_CITIES_KEY, clientCities);
-				var delModal = bootstrap.Modal.getInstance(document.getElementById('deleteClientCityModal'));
-				if (delModal) delModal.hide();
-				handleProjectSelection();
-				renderCitiesTable();
-				showToast('City removed from active list');
 			}
 		});
 
@@ -526,7 +376,7 @@
 			var districtVal = document.getElementById('ccDistrict').value || p.district || '';
 			var talukaVal = document.getElementById('ccTaluka').value || p.taluka || '';
 
-			// 1. Save to Vendor's mapped cities list
+			// 1. Save to Client's mapped cities list
 			clientCities.unshift({
 				id: Date.now(),
 				companyName: activeVendor.companyName,
@@ -542,14 +392,13 @@
 			});
 			writeList(CLIENT_CITIES_KEY, clientCities);
 
-			// 2. Sync to Superadmin master cities list so it reflects in both portals next time
-			var addedToSuperadmin = syncCityToSuperadmin(p, cityName, stateVal, districtVal, talukaVal);
+			// 2. Sync to master cities list so it reflects in both portals next time
+			var addedToMaster = syncCityToMasterList(p, cityName, stateVal, districtVal, talukaVal);
 
 			resetCityForm();
-			renderCitiesTable();
 			showToast(
-				addedToSuperadmin
-					? '"' + cityName + '" added & synced to Vendor and Superadmin'
+				addedToMaster
+					? '"' + cityName + '" added & synced to dropdowns'
 					: '"' + cityName + '" added as Active'
 			);
 		});

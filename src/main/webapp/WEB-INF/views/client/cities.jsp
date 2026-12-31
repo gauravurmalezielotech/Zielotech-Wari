@@ -4,108 +4,133 @@
 <jsp:include page="/WEB-INF/views/fragments/sidebar-client.jsp"><jsp:param name="activeMenu" value="cities" /></jsp:include>
 
 <style>
-	/* Corporate Navy-Indigo Theme (Matches Client Admin & Project Management) */
-	.cc-brand-text {
-		color: #4338ca !important;
+	/* ==================== VIBRANT HERO BANNER ==================== */
+	.cc-hero-banner {
+		background:
+			radial-gradient(circle at 86% 18%, rgba(129, 140, 248, 0.45) 0%, transparent 46%),
+			radial-gradient(circle at 12% 88%, rgba(14, 165, 233, 0.28) 0%, transparent 44%),
+			linear-gradient(135deg, #0b1f3a 0%, #1e3a8a 52%, #4f46e5 100%);
+		border-radius: 18px;
+		padding: 22px 26px;
+		color: #ffffff;
+		position: relative;
+		overflow: hidden;
+		box-shadow: 0 16px 34px rgba(30, 58, 138, 0.2);
+		border: 1px solid rgba(255, 255, 255, 0.12);
 	}
-	.cc-nav-btn {
-		background: #ffffff;
-		color: #1e3a8a;
-		border: 1.5px solid #c7d2fe;
+	.cc-hero-banner::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+		background-size: 20px 20px;
+		pointer-events: none;
+	}
+	.cc-hero-inner {
+		position: relative;
+		z-index: 2;
+	}
+	.cc-vendor-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		background: rgba(255, 255, 255, 0.16);
+		backdrop-filter: blur(8px);
+		border: 1px solid rgba(255, 255, 255, 0.26);
+		color: #ffffff;
+		font-size: 0.76rem;
+		font-weight: 700;
+		padding: 4px 12px;
+		border-radius: 999px;
+	}
+	.cc-hero-glass-btn {
+		background: rgba(255, 255, 255, 0.14);
+		color: #ffffff;
+		border: 1px solid rgba(255, 255, 255, 0.3);
 		border-radius: 10px;
 		font-weight: 600;
 		font-size: 0.82rem;
-		padding: 8px 14px;
+		padding: 8px 15px;
 		transition: all 0.18s ease;
 	}
-	.cc-nav-btn:hover {
-		background: #eef2ff;
-		color: #1e3a8a;
-		border-color: #4338ca;
+	.cc-hero-glass-btn:hover {
+		background: rgba(255, 255, 255, 0.26);
+		color: #ffffff;
+		transform: translateY(-1px);
+	}
+	.cc-hero-next-btn {
+		background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+		color: #ffffff;
+		border: none;
+		border-radius: 10px;
+		font-weight: 700;
+		font-size: 0.82rem;
+		padding: 9px 16px;
+		box-shadow: 0 8px 18px rgba(16, 185, 129, 0.34);
+		transition: all 0.18s ease;
+	}
+	.cc-hero-next-btn:hover {
+		color: #ffffff;
+		filter: brightness(1.06);
 		transform: translateY(-1px);
 	}
 
-	/* KPI Cards */
-	.cc-kpi-card {
-		border: 1px solid #e2e8f0;
-		border-radius: 14px;
-		box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-		transition: transform 0.18s ease, box-shadow 0.18s ease;
+	/* ==================== FORM CARD ==================== */
+	.cc-card {
+		border: 1px solid #dbe2ea;
+		border-radius: 16px;
+		overflow: hidden;
+		box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+		background: #ffffff;
 	}
-	.cc-kpi-card:hover {
-		transform: translateY(-2px);
-		box-shadow: 0 10px 22px rgba(15, 23, 42, 0.07);
+	.cc-card-header-grad {
+		background: linear-gradient(135deg, #0b1f3a 0%, #1e3a8a 58%, #4f46e5 100%);
+		color: #ffffff;
+		padding: 16px 24px;
 	}
-	.cc-kpi-icon {
-		width: 46px;
-		height: 46px;
-		border-radius: 12px;
+	.cc-header-icon {
+		width: 40px;
+		height: 40px;
+		border-radius: 11px;
+		background: rgba(255, 255, 255, 0.16);
+		border: 1px solid rgba(255, 255, 255, 0.28);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		font-size: 20px;
-		flex-shrink: 0;
-	}
-	.cc-kpi-indigo  { background: #eef2ff; color: #4338ca; }
-	.cc-kpi-emerald { background: #ecfdf5; color: #059669; }
-	.cc-kpi-sky     { background: #eff6ff; color: #1d4ed8; }
-
-	/* Main Cards */
-	.cc-card {
-		border: 1px solid #e2e8f0;
-		border-radius: 16px;
-		overflow: hidden;
-		box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
-		background: #ffffff;
-	}
-	.cc-card-header-grad {
-		background: linear-gradient(135deg, #0b1f3a 0%, #1e3a8a 58%, #4338ca 100%);
-		color: #ffffff;
-		padding: 15px 22px;
-	}
-	.cc-header-icon {
-		width: 38px;
-		height: 38px;
-		border-radius: 10px;
-		background: rgba(255, 255, 255, 0.15);
-		border: 1px solid rgba(255, 255, 255, 0.25);
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 19px;
 		color: #ffffff;
 		flex-shrink: 0;
 	}
 	.cc-card .form-label {
 		font-size: 0.78rem;
-		font-weight: 600;
+		font-weight: 700;
 		color: #334155;
 		margin-bottom: 5px;
 	}
 	.cc-card .form-control,
 	.cc-card .form-select {
 		font-size: 0.86rem;
-		padding: 8px 12px;
+		padding: 9px 12px;
 		border-radius: 9px;
 		border-color: #cbd5e1;
 	}
 	.cc-card .form-control:focus,
 	.cc-card .form-select:focus {
-		border-color: #4338ca;
-		box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.12);
+		border-color: #4f46e5;
+		box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
 	}
 	.cc-readonly-field {
-		background-color: #f1f5f9 !important;
-		border-color: #dbeafe !important;
+		background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%) !important;
+		border-color: #c7d2fe !important;
 		color: #1e293b !important;
-		font-weight: 600;
+		font-weight: 700;
 		cursor: not-allowed;
 	}
 	.cc-auto-tag {
-		font-size: 0.68rem;
-		font-weight: 600;
-		color: #6366f1;
-		background: #eef2ff;
+		font-size: 0.67rem;
+		font-weight: 700;
+		color: #4338ca;
+		background: #e0e7ff;
 		padding: 1px 6px;
 		border-radius: 4px;
 		margin-left: 4px;
@@ -119,7 +144,7 @@
 		border-radius: 999px;
 		padding: 2px 10px;
 		font-size: 0.72rem;
-		font-weight: 600;
+		font-weight: 700;
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
@@ -142,208 +167,22 @@
 		border-color: #0d9488;
 	}
 
-	/* Buttons */
+	/* Submit Button */
 	.cc-submit-btn {
-		background: linear-gradient(135deg, #0b1f3a 0%, #1e3a8a 55%, #4338ca 100%);
+		background: linear-gradient(135deg, #0b1f3a 0%, #1e3a8a 55%, #4f46e5 100%);
 		border: none;
 		color: #ffffff;
 		border-radius: 10px;
-		padding: 9px 20px;
-		font-weight: 600;
+		padding: 9px 22px;
+		font-weight: 700;
 		font-size: 0.86rem;
-		box-shadow: 0 6px 16px rgba(30, 58, 138, 0.24);
+		box-shadow: 0 8px 18px rgba(30, 58, 138, 0.26);
 		transition: transform 0.16s ease, box-shadow 0.16s ease;
 	}
 	.cc-submit-btn:hover {
 		color: #ffffff;
 		transform: translateY(-1px);
-		box-shadow: 0 10px 22px rgba(30, 58, 138, 0.3);
-	}
-
-	/* Table Styling */
-	.cc-table thead th {
-		background: #f8fafc;
-		color: #475569;
-		font-size: 0.73rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		border-bottom: 1px solid #e2e8f0;
-		padding: 12px 15px;
-	}
-	.cc-table tbody td {
-		padding: 13px 15px;
-		vertical-align: middle;
-		border-color: #f1f5f9;
-	}
-	.cc-table tbody tr:hover {
-		background: #f8fafc;
-	}
-	.cc-city-badge {
-		width: 36px;
-		height: 36px;
-		border-radius: 10px;
-		background: linear-gradient(135deg, #1e3a8a, #4338ca);
-		color: #ffffff;
-		font-size: 17px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-	}
-	.cc-code-tag {
-		font-size: 11px;
-		font-weight: 600;
-		color: #4338ca;
-		background: #eef2ff;
-		border: 1px solid #c7d2fe;
-		border-radius: 5px;
-		padding: 1px 6px;
-		display: inline-block;
-	}
-	.cc-count-pill {
-		background: #eef2ff;
-		color: #4338ca;
-		border: 1px solid #c7d2fe;
-		font-size: 0.74rem;
-		font-weight: 700;
-		padding: 3px 9px;
-		border-radius: 999px;
-	}
-
-	/* Inline Active / Inactive Toggle Switch */
-	.cc-status-toggle {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		cursor: pointer;
-		user-select: none;
-		margin: 0;
-	}
-	.cc-status-toggle input {
-		position: absolute;
-		opacity: 0;
-		width: 0;
-		height: 0;
-	}
-	.cc-toggle-slider {
-		position: relative;
-		width: 40px;
-		height: 22px;
-		background: #cbd5e1;
-		border-radius: 999px;
-		transition: background-color 0.2s ease;
-		flex-shrink: 0;
-	}
-	.cc-toggle-slider::after {
-		content: "";
-		position: absolute;
-		top: 3px;
-		left: 3px;
-		width: 16px;
-		height: 16px;
-		border-radius: 50%;
-		background: #ffffff;
-		box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
-		transition: transform 0.2s ease;
-	}
-	.cc-status-toggle input:checked + .cc-toggle-slider {
-		background: #10b981;
-	}
-	.cc-status-toggle input:checked + .cc-toggle-slider::after {
-		transform: translateX(18px);
-	}
-	.cc-toggle-label {
-		font-size: 11.5px;
-		font-weight: 700;
-		min-width: 50px;
-	}
-	.cc-toggle-label.is-active   { color: #059669; }
-	.cc-toggle-label.is-inactive { color: #dc2626; }
-
-	/* Action Buttons */
-	.action-btn {
-		width: 32px;
-		height: 32px;
-		border-radius: 8px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 15px;
-		transition: all 0.16s ease;
-		text-decoration: none;
-	}
-	.action-btn-view {
-		background: #eef2ff;
-		color: #4338ca;
-		border: 1px solid #c7d2fe;
-	}
-	.action-btn-view:hover { background: #4338ca; color: #ffffff; }
-	.action-btn-delete {
-		background: #fef2f2;
-		color: #dc2626;
-		border: 1px solid #fecaca;
-	}
-	.action-btn-delete:hover { background: #dc2626; color: #ffffff; }
-
-	/* Modals & Detail Tiles */
-	.cc-modal-content {
-		border: none;
-		border-radius: 16px;
-		overflow: hidden;
-		box-shadow: 0 24px 50px rgba(15, 23, 42, 0.22);
-	}
-	.cc-modal-close {
-		width: 32px;
-		height: 32px;
-		border-radius: 8px;
-		border: 1px solid rgba(255, 255, 255, 0.24);
-		background: rgba(255, 255, 255, 0.12);
-		color: #ffffff;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		cursor: pointer;
-	}
-	.cc-modal-close:hover { background: rgba(255, 255, 255, 0.25); }
-	.cc-detail-tile {
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
-		border-radius: 10px;
-		padding: 10px 12px;
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		height: 100%;
-	}
-	.cc-detail-icon {
-		width: 34px;
-		height: 34px;
-		border-radius: 8px;
-		background: #eef2ff;
-		color: #4338ca;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 16px;
-		flex-shrink: 0;
-	}
-	.cc-detail-label {
-		font-size: 0.68rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: #64748b;
-		display: block;
-		line-height: 1.1;
-		margin-bottom: 2px;
-	}
-	.cc-detail-val {
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: #0f172a;
-		display: block;
-		word-break: break-word;
+		box-shadow: 0 12px 24px rgba(30, 58, 138, 0.34);
 	}
 
 	/* Toast Notification */
@@ -354,13 +193,13 @@
 		z-index: 1090;
 	}
 	.cc-toast-pill {
-		background: #0f172a;
+		background: linear-gradient(135deg, #0b1f3a, #1e3a8a);
 		color: #ffffff;
 		padding: 10px 16px;
 		border-radius: 10px;
 		font-size: 0.83rem;
-		font-weight: 500;
-		box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+		font-weight: 600;
+		box-shadow: 0 12px 28px rgba(15, 23, 42, 0.3);
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
@@ -370,78 +209,54 @@
 <div class="page-wrapper">
 	<div class="content">
 
-		<!-- Page Header -->
-		<div class="page-header">
-			<div class="page-title">
-				<h4 class="fw-bold">Add City</h4>
-				<h6>Select Superadmin-assigned cities or enter a new city manually for <span id="ccVendorLabel" class="fw-semibold cc-brand-text">your organization</span></h6>
-			</div>
-			<div class="page-btn">
-				<a href="/client/sites" class="btn cc-nav-btn d-inline-flex align-items-center gap-1">
-					<i class="ti ti-map-pin-plus fs-15"></i>
-					<span>Next: Add Site Details</span>
-				</a>
-			</div>
-		</div>
-		<!-- /Page Header -->
-
-		<!-- KPI Summary Row -->
-		<div class="row g-3 mb-4">
-			<div class="col-md-4 d-flex">
-				<div class="card cc-kpi-card flex-fill mb-0">
-					<div class="card-body d-flex align-items-center gap-3 py-3">
-						<span class="cc-kpi-icon cc-kpi-indigo"><i class="ti ti-map-2"></i></span>
-						<div>
-							<p class="fs-12 fw-medium text-muted mb-0">Available Master Cities</p>
-							<h4 class="fw-bold mb-0 text-dark" id="kpiSuperadminCities">0</h4>
-						</div>
+		<!-- Executive Gradient Hero Banner -->
+		<div class="cc-hero-banner mb-4">
+			<div class="cc-hero-inner d-flex align-items-center justify-content-between flex-wrap gap-3">
+				<div>
+					<div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+						<h4 class="text-white fw-bold mb-0">Add City</h4>
+						<span class="cc-vendor-pill">
+							<i class="ti ti-building-store"></i>
+							<span id="ccVendorLabel">your organization</span>
+						</span>
 					</div>
+					<p class="mb-0 small" style="color: #dbeafe;">
+						Select a city from the project list or type a new city manually to map it to operations
+					</p>
 				</div>
-			</div>
 
-			<div class="col-md-4 d-flex">
-				<div class="card cc-kpi-card flex-fill mb-0">
-					<div class="card-body d-flex align-items-center gap-3 py-3">
-						<span class="cc-kpi-icon cc-kpi-emerald"><i class="ti ti-map-pin-check"></i></span>
-						<div>
-							<p class="fs-12 fw-medium text-muted mb-0">Active Operational Cities</p>
-							<h4 class="fw-bold mb-0 text-dark" id="kpiActiveCities">0</h4>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<div class="col-md-4 d-flex">
-				<div class="card cc-kpi-card flex-fill mb-0">
-					<div class="card-body d-flex align-items-center gap-3 py-3">
-						<span class="cc-kpi-icon cc-kpi-sky"><i class="ti ti-briefcase"></i></span>
-						<div>
-							<p class="fs-12 fw-medium text-muted mb-0">Projects Covered</p>
-							<h4 class="fw-bold mb-0 text-dark" id="kpiProjectsCovered">0</h4>
-						</div>
-					</div>
+				<div class="d-flex align-items-center gap-2 flex-wrap">
+					<a href="/client/all-projects" class="btn cc-hero-glass-btn d-inline-flex align-items-center gap-1">
+						<i class="ti ti-folders fs-15"></i>
+						<span>View All Projects</span>
+					</a>
+					<a href="/client/sites" class="btn cc-hero-next-btn d-inline-flex align-items-center gap-1">
+						<i class="ti ti-map-pin-plus fs-15"></i>
+						<span>Next: Add Site Details</span>
+						<i class="ti ti-arrow-right fs-14"></i>
+					</a>
 				</div>
 			</div>
 		</div>
-		<!-- /KPI Summary Row -->
+		<!-- /Executive Gradient Hero Banner -->
 
 		<!-- Select or Manually Add City Form Card -->
-		<div class="cc-card mb-4">
+		<div class="cc-card">
 			<div class="cc-card-header-grad d-flex align-items-center gap-3">
 				<span class="cc-header-icon"><i class="ti ti-map-pin"></i></span>
 				<div>
 					<h5 class="text-white fw-bold mb-0" style="font-size: 1rem;">Map City to Operations</h5>
-					<p class="mb-0" style="font-size: 0.75rem; color: #cbd5e1;">Pick from Superadmin dropdown or type a new city manually — new cities sync automatically to both portals</p>
+					<p class="mb-0" style="font-size: 0.75rem; color: #dbeafe;">Pick from the dropdown or enter a new city manually — new cities automatically appear in future dropdowns</p>
 				</div>
 			</div>
 
 			<div class="p-4">
 				<div id="ccNoProjectsNotice" class="alert alert-warning d-none py-2 px-3 small mb-3">
-					<i class="ti ti-alert-triangle me-1"></i>No projects are assigned by Superadmin to this vendor yet. Assign a project under <strong>Superadmin &rarr; Project Management</strong> first.
+					<i class="ti ti-alert-triangle me-1"></i>No projects are currently available for your organization. Please contact your account administrator to enable projects.
 				</div>
 
 				<div id="ccNoCitiesNotice" class="alert alert-info d-none py-2 px-3 small mb-3">
-					<i class="ti ti-info-circle me-1"></i>No cities exist in Superadmin for this project yet. Type a city name manually below — it will be saved to both Vendor and Superadmin dropdowns.
+					<i class="ti ti-info-circle me-1"></i>No cities exist for this project yet. Type a city name manually below to add and save it.
 				</div>
 
 				<form id="ccCityForm" novalidate>
@@ -450,9 +265,9 @@
 						<div class="col-md-6">
 							<label class="form-label" for="ccProject">Project Name <span class="text-danger">*</span></label>
 							<select id="ccProject" class="form-select" required>
-								<option value="">Select Assigned Project</option>
+								<option value="">Select Project</option>
 							</select>
-							<div class="invalid-feedback" id="ccProjectErr">Please select a project assigned by Superadmin.</div>
+							<div class="invalid-feedback" id="ccProjectErr">Please select a project.</div>
 						</div>
 
 						<div class="col-md-6">
@@ -472,14 +287,14 @@
 							<div id="ccManualCityWrap" class="d-none">
 								<input type="text" id="ccManualCityName" class="form-control" placeholder="e.g. Shikrapur / Perne Phata / Lonikand">
 								<small class="text-muted d-block mt-1" style="font-size: 0.72rem;">
-									<i class="ti ti-refresh text-primary me-1"></i>Automatically appears in both Vendor &amp; Superadmin dropdowns next time
+									<i class="ti ti-refresh text-primary me-1"></i>Automatically saved for future selections
 								</small>
 							</div>
 
 							<div class="invalid-feedback d-block d-none" id="ccCitySelectErr">Please select or enter a city name.</div>
 						</div>
 
-						<!-- Row 2: State, District, Taluka (Auto-filled from Superadmin) -->
+						<!-- Row 2: State, District, Taluka (Auto-filled) -->
 						<div class="col-md-4">
 							<label class="form-label" for="ccState">State <span class="cc-auto-tag">Auto</span></label>
 							<input type="text" id="ccState" class="form-control cc-readonly-field" placeholder="Auto-filled" readonly>
@@ -509,78 +324,6 @@
 		</div>
 		<!-- /Select or Manually Add City Form Card -->
 
-		<!-- Mapped Cities Table Card -->
-		<div class="cc-card">
-			<div class="p-3 px-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
-				<div class="d-flex align-items-center gap-2">
-					<h5 class="fw-bold mb-0 text-dark" style="font-size: 0.98rem;">Mapped Cities</h5>
-					<span class="cc-count-pill" id="ccCount">0</span>
-				</div>
-				<div class="d-flex align-items-center gap-2 flex-wrap">
-					<div class="input-group input-group-sm" style="width: 210px;">
-						<span class="input-group-text bg-white border-end-0 text-muted"><i class="ti ti-search"></i></span>
-						<input type="text" id="ccSearchInput" class="form-control border-start-0" placeholder="Search city, project, taluka...">
-					</div>
-					<select id="ccProjectFilter" class="form-select form-select-sm" style="width: 185px;">
-						<option value="ALL">All Projects</option>
-					</select>
-					<select id="ccStatusFilter" class="form-select form-select-sm" style="width: 130px;">
-						<option value="ALL">All Status</option>
-						<option value="Active">Active</option>
-						<option value="Inactive">Inactive</option>
-					</select>
-				</div>
-			</div>
-
-			<div class="table-responsive">
-				<table class="table cc-table mb-0">
-					<thead>
-						<tr>
-							<th style="width: 50px;">#</th>
-							<th>City Name</th>
-							<th>Project Name &amp; Code</th>
-							<th>State / District / Taluka</th>
-							<th>Status</th>
-							<th class="text-end" style="width: 100px;">Actions</th>
-						</tr>
-					</thead>
-					<tbody id="ccTableBody"></tbody>
-				</table>
-			</div>
-		</div>
-		<!-- /Mapped Cities Table Card -->
-
-	</div>
-
-	<!-- View City Modal -->
-	<div class="modal fade" id="viewClientCityModal" tabindex="-1" aria-hidden="true">
-		<div class="modal-dialog modal-dialog-centered">
-			<div class="modal-content cc-modal-content">
-				<div id="viewClientCityBody"></div>
-				<div class="modal-footer bg-light border-top py-2 px-4">
-					<button type="button" class="btn btn-light border btn-sm px-3" data-bs-dismiss="modal">Close</button>
-				</div>
-			</div>
-		</div>
-	</div>
-
-	<!-- Delete Confirm Modal -->
-	<div class="modal fade" id="deleteClientCityModal" tabindex="-1" aria-hidden="true">
-		<div class="modal-dialog modal-dialog-centered modal-sm">
-			<div class="modal-content cc-modal-content">
-				<div class="modal-body text-center p-4">
-					<span class="avatar avatar-xl bg-danger-transparent rounded-circle text-danger mb-3 d-inline-flex align-items-center justify-content-center">
-						<i class="ti ti-trash-x fs-36"></i>
-					</span>
-					<h5 class="fw-bold mb-1">Remove City</h5>
-					<p class="small text-muted mb-3">Remove <strong id="deleteCityLabel">this city</strong> from your active list? You can re-add it from the dropdown anytime.</p>
-					<div class="d-flex justify-content-center gap-2">
-						<button type="button" class="btn btn-light border btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
-						<button type="button" class="btn btn-danger btn-sm px-3" id="confirmDeleteCityBtn">Yes, Remove</button>
-					</div>
-				</div>
-			</div>
-		</div>
 	</div>
 
 	<!-- Toast Notification -->
@@ -591,5 +334,5 @@
 		</div>
 	</div>
 
-	<script src="/js/client/client-cities.js?v=5" defer></script>
+	<script src="/js/client/client-cities.js?v=7" defer></script>
 <jsp:include page="/WEB-INF/views/fragments/footer.jsp" />
