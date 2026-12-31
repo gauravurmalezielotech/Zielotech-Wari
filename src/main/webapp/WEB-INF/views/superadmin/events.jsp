@@ -123,37 +123,6 @@
 		padding: 1px 6px;
 		display: inline-block;
 	}
-	/*
-	.category-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 5px;
-		font-size: 11px;
-		font-weight: 600;
-		padding: 4px 10px;
-		border-radius: 6px;
-	}
-	.cat-public {
-		background: #eff6ff;
-		color: #1d4ed8;
-		border: 1px solid #bfdbfe;
-	}
-	.cat-govt {
-		background: #f0fdfa;
-		color: #0f766e;
-		border: 1px solid #99f6e4;
-	}
-	.cat-csr {
-		background: #eef2ff;
-		color: #4338ca;
-		border: 1px solid #c7d2fe;
-	}
-	.cat-drive {
-		background: #fff7ed;
-		color: #c2410c;
-		border: 1px solid #fed7aa;
-	}
-	*/
 	.action-btn {
 		width: 32px;
 		height: 32px;
@@ -274,12 +243,12 @@
 			</div>
 			<ul class="table-top-head">
 				<li>
-					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export PDF" onclick="alert('PDF export will connect to backend API')">
+					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export PDF" onclick="exportEvents('pdf')">
 						<img src="/assets/img/icons/pdf.svg" alt="PDF">
 					</a>
 				</li>
 				<li>
-					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export Excel" onclick="alert('Excel export will connect to backend API')">
+					<a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export Excel" onclick="exportEvents('excel')">
 						<img src="/assets/img/icons/excel.svg" alt="Excel">
 					</a>
 				</li>
@@ -378,21 +347,11 @@
 						<span class="input-group-text bg-white border-end-0">
 							<i class="ti ti-search fs-14 text-muted"></i>
 						</span>
-						<input type="text" id="eventSearchInput" class="form-control border-start-0" placeholder="Search event, code, region...">
+						<input type="text" id="eventSearchInput" class="form-control border-start-0" placeholder="Search event, code, coordinator...">
 					</div>
 				</div>
 
 				<div class="d-flex table-dropdown my-xl-auto right-content align-items-center flex-wrap gap-2">
-					<%-- Category Filter (Commented)
-					<select id="categoryFilter" class="form-select form-select-sm" style="width: 170px;">
-						<option value="ALL">All Categories</option>
-						<option value="Public / Yatra">Public / Yatra</option>
-						<option value="Government / ZP">Government / ZP</option>
-						<option value="Corporate / CSR">Corporate / CSR</option>
-						<option value="Operations / Drive">Operations / Drive</option>
-					</select>
-					--%>
-
 					<select id="statusFilter" class="form-select form-select-sm" style="width: 145px;">
 						<option value="ALL">All Status</option>
 						<option value="Active">Active</option>
@@ -420,8 +379,6 @@
 									</div>
 								</th>
 								<th>Event Name &amp; Code</th>
-								<%-- <th>Category</th> --%>
-								<th>Region / District</th>
 								<th>Coordinator</th>
 								<th>Status</th>
 								<th class="no-sort text-end">Actions</th>
@@ -430,6 +387,14 @@
 						<tbody id="eventsTableBody"></tbody>
 					</table>
 				</div>
+			</div>
+
+			<!-- Pagination Footer (10 Records Per Page) -->
+			<div class="card-footer bg-white border-top d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3" id="eventPaginationBar">
+				<div class="small text-muted" id="eventPaginationInfo">Showing 0 entries</div>
+				<nav aria-label="Event list pages">
+					<ul class="pagination pagination-sm mb-0" id="eventPaginationControls"></ul>
+				</nav>
 			</div>
 		</div>
 		<!-- /Events List Card -->
@@ -469,26 +434,6 @@
 								<div class="invalid-feedback" id="addEventCodeError">Event Code is required.</div>
 							</div>
 
-							<%-- Category Field (Commented)
-							<div class="col-md-6">
-								<label class="form-label" for="addEventCategory">Category <span class="text-danger">*</span></label>
-								<select id="addEventCategory" class="form-select" required>
-									<option value="">Select Category</option>
-									<option value="Public / Yatra">Public / Yatra</option>
-									<option value="Government / ZP">Government / ZP</option>
-									<option value="Corporate / CSR">Corporate / CSR</option>
-									<option value="Operations / Drive">Operations / Drive</option>
-								</select>
-								<div class="invalid-feedback" id="addEventCategoryError">Please select a category.</div>
-							</div>
-							--%>
-
-							<div class="col-md-8">
-								<label class="form-label" for="addEventRegion">Region / District <span class="text-danger">*</span></label>
-								<input type="text" id="addEventRegion" class="form-control" placeholder="e.g. Pune District, Maharashtra" required>
-								<div class="invalid-feedback" id="addEventRegionError">Region / District is required.</div>
-							</div>
-
 							<div class="col-md-4">
 								<label class="form-label" for="addEventStatus">Status <span class="text-danger">*</span></label>
 								<select id="addEventStatus" class="form-select" required>
@@ -499,14 +444,14 @@
 								</select>
 							</div>
 
-							<div class="col-md-6">
+							<div class="col-md-4">
 								<label class="form-label" for="addCoordinator">Event Coordinator <span class="text-muted fw-normal">(Optional)</span></label>
 								<input type="text" id="addCoordinator" class="form-control" placeholder="e.g. Rajesh Kulkarni">
 							</div>
 
-							<div class="col-md-6">
+							<div class="col-md-4">
 								<label class="form-label" for="addContactNo">Coordinator Contact No <span class="text-muted fw-normal">(Optional)</span></label>
-								<input type="tel" id="addContactNo" class="form-control" placeholder="9876543210 or +91 9876543210" maxlength="15">
+								<input type="tel" id="addContactNo" class="form-control" placeholder="9876543210" maxlength="15">
 								<div class="invalid-feedback" id="addContactNoError">Enter a valid 10-digit mobile number.</div>
 							</div>
 
@@ -537,7 +482,7 @@
 						<span class="evt-header-icon"><i class="ti ti-calendar-cog"></i></span>
 						<div>
 							<h4 class="modal-title">Edit Event</h4>
-							<p class="modal-sub" id="editEventSubtitle">Update event details, region, and status</p>
+							<p class="modal-sub" id="editEventSubtitle">Update event details, coordinator, and status</p>
 						</div>
 					</div>
 					<button type="button" class="evt-close-btn" data-bs-dismiss="modal" aria-label="Close">
@@ -560,26 +505,6 @@
 								<div class="invalid-feedback" id="editEventCodeError">Event Code is required.</div>
 							</div>
 
-							<%-- Category Field (Commented)
-							<div class="col-md-6">
-								<label class="form-label" for="editEventCategory">Category <span class="text-danger">*</span></label>
-								<select id="editEventCategory" class="form-select" required>
-									<option value="">Select Category</option>
-									<option value="Public / Yatra">Public / Yatra</option>
-									<option value="Government / ZP">Government / ZP</option>
-									<option value="Corporate / CSR">Corporate / CSR</option>
-									<option value="Operations / Drive">Operations / Drive</option>
-								</select>
-								<div class="invalid-feedback" id="editEventCategoryError">Please select a category.</div>
-							</div>
-							--%>
-
-							<div class="col-md-8">
-								<label class="form-label" for="editEventRegion">Region / District <span class="text-danger">*</span></label>
-								<input type="text" id="editEventRegion" class="form-control" required>
-								<div class="invalid-feedback" id="editEventRegionError">Region / District is required.</div>
-							</div>
-
 							<div class="col-md-4">
 								<label class="form-label" for="editEventStatus">Status <span class="text-danger">*</span></label>
 								<select id="editEventStatus" class="form-select" required>
@@ -590,12 +515,12 @@
 								</select>
 							</div>
 
-							<div class="col-md-6">
+							<div class="col-md-4">
 								<label class="form-label" for="editCoordinator">Event Coordinator <span class="text-muted fw-normal">(Optional)</span></label>
 								<input type="text" id="editCoordinator" class="form-control">
 							</div>
 
-							<div class="col-md-6">
+							<div class="col-md-4">
 								<label class="form-label" for="editContactNo">Coordinator Contact No <span class="text-muted fw-normal">(Optional)</span></label>
 								<input type="tel" id="editContactNo" class="form-control" maxlength="15">
 								<div class="invalid-feedback" id="editContactNoError">Enter a valid 10-digit mobile number.</div>
